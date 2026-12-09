@@ -1,229 +1,2036 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-Hant" class="scroll-smooth">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>自我簡介</title>
-    <style>
-        :root {
-            --primary-color: #2c3e50;
-            --secondary-color: #3498db;
-            --bg-color: #f5f7fa;
-            --text-color: #333;
-            --card-bg: #ffffff;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>吳源豐｜數位教學與 AI 共創作品集（v1.3.0）</title>
+  <meta name="description" content="高雄市大樹區龍目國小學輔主任兼資訊執秘、教育部數位學習講師吳源豐（Robinson）的個人作品集與研習足跡。收錄 AI 協作互動教具、遊戲化學習與校務行政系統。" />
 
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: var(--bg-color);
-            color: var(--text-color);
-            line-height: 1.6;
-            margin: 0;
-            padding: 0;
-        }
+  <!-- ==================== Open Graph 社群預覽圖卡 (LINE / Facebook) ==================== -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="吳源豐｜數位教學與 AI 共創作品集" />
+  <meta property="og:description" content="高雄市大樹區龍目國小學輔主任兼資訊執秘｜教育部數位學習講師。探索 13+ 項 AI 協作互動網頁教具、遊戲化學習、校務行政工具與研習足跡。" />
+  <meta property="og:image" content="盛開櫻花下的自拍樂趣.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="吳源豐｜數位教學與 AI 共創作品集" />
+  <meta name="twitter:description" content="連結數位學習、生成式 AI 與教學現場的實踐者。" />
+  <meta name="twitter:image" content="盛開櫻花下的自拍樂趣.png" />
 
-        header {
-            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
-            color: white;
-            padding: 3rem 1rem;
-            text-align: center;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-        }
+  <!-- ==================== 內嵌 SVG Favicon ==================== -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' rx='16' fill='%23FACC15' stroke='%231E293B' stroke-width='4'/%3E%3Cpath d='M32 14C37 22 44 25 50 32C44 39 37 42 32 50C27 42 20 39 14 32C20 25 27 22 32 14Z' fill='%23F472B6' stroke='%231E293B' stroke-width='3.5' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23FFFDF7' stroke='%231E293B' stroke-width='3'/%3E%3C/svg%3E" />
 
-        header h1 {
-            margin: 0;
-            font-size: 2.5rem;
-            letter-spacing: 2px;
-        }
+  <!-- Google Fonts: Fredoka (活潑圓體) & Noto Sans TC (繁體中文) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
 
-        header p {
-            font-size: 1.2rem;
-            margin-top: 10px;
-            opacity: 0.9;
-        }
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
 
-        .container {
-            max-width: 800px;
-            margin: 2rem auto;
-            padding: 0 1rem;
-        }
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
 
-        .tabs {
-            display: flex;
-            justify-content: center;
-            gap: 10px;
-            margin-bottom: 2rem;
-            flex-wrap: wrap;
-        }
+  <!-- QRCode.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
-        .tab-button {
-            padding: 10px 20px;
-            background-color: var(--card-bg);
-            border: 2px solid var(--secondary-color);
-            color: var(--secondary-color);
-            border-radius: 25px;
-            cursor: pointer;
-            font-size: 1rem;
-            font-weight: bold;
-            transition: all 0.3s ease;
-        }
+  <!-- Tailwind 自訂色彩與字體（方案 C：活潑教育插畫風） -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FFFDF7',
+            ivory: '#FEF9E7',
+            sakura: '#F472B6',
+            sunshine: '#FACC15',
+            sky: '#38BDF8',
+            mint: '#34D399',
+            coral: '#FB923C',
+            navy: '#1E293B',
+          },
+          fontFamily: {
+            display: ['Fredoka', 'Noto Sans TC', 'sans-serif'],
+            sans: ['Noto Sans TC', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
 
-        .tab-button:hover, .tab-button.active {
-            background-color: var(--secondary-color);
-            color: white;
-        }
+  <!-- 活潑教育插畫風專屬樣式（硬陰影、3D 翻轉拍立得、切換開關、動畫） -->
+  <style>
+    body {
+      background-color: #FFFDF7;
+      color: #1E293B;
+      background-image: radial-gradient(#CBD5E1 1.3px, transparent 1.3px);
+      background-size: 24px 24px;
+    }
 
-        .tab-content {
-            display: none;
-            background-color: var(--card-bg);
-            padding: 2rem;
-            border-radius: 10px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
-            animation: fadeIn 0.5s ease-in-out;
-        }
+    /* 插畫漫畫風立體卡片 */
+    .playful-card {
+      background-color: #FFFFFF;
+      border: 2.5px solid #1E293B;
+      box-shadow: 4px 4px 0px #1E293B;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+    }
 
-        .tab-content.active {
-            display: block;
-        }
+    .playful-card-hover:hover {
+      transform: translate(-2px, -3px);
+      box-shadow: 6px 7px 0px #1E293B;
+    }
 
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
+    /* 插畫風立體按鈕 */
+    .playful-btn {
+      border: 2.5px solid #1E293B;
+      box-shadow: 3px 3px 0px #1E293B;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
 
-        h2 {
-            color: var(--primary-color);
-            border-bottom: 2px solid var(--bg-color);
-            padding-bottom: 10px;
-            margin-top: 0;
-        }
+    .playful-btn:hover {
+      transform: translate(-1px, -2px);
+      box-shadow: 5px 5px 0px #1E293B;
+    }
 
-        ul {
-            list-style-type: none;
-            padding-left: 0;
-        }
+    .playful-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px #1E293B;
+    }
 
-        ul li {
-            position: relative;
-            padding-left: 25px;
-            margin-bottom: 10px;
-        }
+    /* 小徽章與貼紙 */
+    .playful-badge {
+      border: 2px solid #1E293B;
+      box-shadow: 2px 2px 0px #1E293B;
+    }
 
-        ul li::before {
-            content: "▹";
-            position: absolute;
-            left: 0;
-            color: var(--secondary-color);
-            font-weight: bold;
-        }
+    /* 3D 翻轉拍立得卡片 */
+    .flip-scene {
+      perspective: 1000px;
+    }
 
-        .tag-container {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-top: 10px;
-        }
+    .flip-card {
+      position: relative;
+      width: 100%;
+      transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform-style: preserve-3d;
+      cursor: pointer;
+    }
 
-        .tag {
-            background-color: #e1f0fa;
-            color: var(--secondary-color);
-            padding: 5px 12px;
-            border-radius: 15px;
-            font-size: 0.9rem;
-        }
+    .flip-card.is-flipped {
+      transform: rotateY(180deg);
+    }
 
-        footer {
-            text-align: center;
-            padding: 2rem;
-            color: #777;
-            font-size: 0.9rem;
-            margin-top: 2rem;
-        }
-    </style>
+    .flip-face {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border: 3px solid #1E293B;
+      box-shadow: 7px 7px 0px #1E293B;
+    }
+
+    .flip-face-back {
+      position: absolute;
+      inset: 0;
+      transform: rotateY(180deg);
+    }
+
+    /* 柔和浮動動畫 */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-7px) rotate(2deg); }
+    }
+
+    @keyframes floatReverse {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(6px) rotate(-2deg); }
+    }
+
+    .animate-float {
+      animation: floatSlow 4.5s ease-in-out infinite;
+    }
+
+    .animate-float-delayed {
+      animation: floatReverse 5.2s ease-in-out infinite;
+    }
+
+    /* 切換開關過渡 */
+    .toggle-track {
+      transition: background-color 0.2s ease;
+    }
+    .toggle-thumb {
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* QR Code 容器置中 */
+    .qr-box img,
+    .qr-box canvas {
+      margin: 0 auto;
+      display: block;
+      border-radius: 8px;
+    }
+
+    /* 自訂捲軸 */
+    ::-webkit-scrollbar {
+      width: 10px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FFFDF7;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border: 2px solid #1E293B;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #F472B6;
+    }
+  </style>
 </head>
-<body>
+<body class="font-sans antialiased selection:bg-sunshine selection:text-navy overflow-x-hidden">
 
-    <header>
-        <h1>自我簡介</h1>
-        <p>吳源豐 | 主任兼資訊執秘 | 數位教學人才庫專家</p>
-    </header>
-
-    <div class="container">
-        <div class="tabs">
-            <button class="tab-button active" onclick="openTab('about')">關於我</button>
-            <button class="tab-button" onclick="openTab('expertise')">專業與認證</button>
-            <button class="tab-button" onclick="openTab('philosophy')">教學理念</button>
-            <button class="tab-button" onclick="openTab('contact')">服務資訊</button>
-        </div>
-
-        <div id="about" class="tab-content active">
-            <h2>個人背景</h2>
-            <p>目前擔任高雄市大樹區龍目國小主任兼資訊執秘，同時為高雄市數位教學人才庫專家。主要負責學校的課程發展與教學設計、教師專業成長、學校教學計畫撰寫與行政協調。</p>
-            <p>平時也致力於數位學習推動，協助將零散的想法整理成有邏輯的內容，並在教育計畫與成果報告撰寫上具備豐富經驗。</p>
-            
-            <h3>領域專長</h3>
-            <div class="tag-container">
-                <span class="tag">數位學習推動</span>
-                <span class="tag">生成式 AI 應用</span>
-                <span class="tag">Vrew 影音剪輯</span>
-                <span class="tag">匹克球教學</span>
+  <!-- ==================== 1. 頂部導覽列 (Sticky Navbar) ==================== -->
+  <header class="sticky top-0 z-40 bg-cream/95 backdrop-blur-md border-b-[2.5px] border-navy">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 sm:h-20">
+        <!-- 左側品牌標誌與版本徽章 -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <a href="#top" class="flex items-center gap-2.5 group">
+            <div class="w-10 h-10 rounded-xl bg-sunshine border-2 border-navy shadow-[2px_2px_0px_#1E293B] flex items-center justify-center group-hover:rotate-6 transition-transform">
+              <i data-lucide="sparkles" class="w-5 h-5 text-navy"></i>
             </div>
+            <span class="font-display font-bold text-base sm:text-lg tracking-tight text-navy">
+              吳源豐<span class="hidden sm:inline">｜數位教學作品集</span>
+            </span>
+          </a>
+
+          <!-- 可點擊版本徽章（開啟 Changelog） -->
+          <button
+            type="button"
+            data-open-changelog
+            title="點擊查看版本更新紀錄"
+            class="inline-flex items-center gap-1 px-2.5 py-0.5 text-xs font-display font-bold bg-sakura text-white rounded-full playful-badge hover:scale-105 transition-transform cursor-pointer"
+          >
+            <span data-version-text>v1.3.0</span>
+            <i data-lucide="history" class="w-3 h-3"></i>
+          </button>
         </div>
 
-        <div id="expertise" class="tab-content">
-            <h2>專業講師資格與認證</h2>
-            <ul>
-                <li><strong>教育部數位學習講師：</strong> 取得 A1、A2、A3、B3、B5-1、B5-2 講師資格。</li>
-                <li><strong>國際認證：</strong> Google Certified Educator Level 1。</li>
-                <li><strong>AI 教育認證：</strong> Gemini AI Educator。</li>
-                <li><strong>研習授課經驗：</strong> 具備教師工作坊帶領經驗（生成式 AI 與教育應用工作坊B5-1、B5-2）。</li>
-            </ul>
-        </div>
+        <!-- 右側桌機版導覽與「出示名片」按鈕 -->
+        <nav class="hidden md:flex items-center gap-1.5 lg:gap-2">
+          <a href="#about" class="px-3 py-2 rounded-xl font-bold text-sm text-navy hover:bg-sunshine/50 transition-colors">關於我</a>
+          <a href="#portfolio" class="px-3 py-2 rounded-xl font-bold text-sm text-navy hover:bg-sky/30 transition-colors">作品集</a>
+          <a href="#footprint" class="px-3 py-2 rounded-xl font-bold text-sm text-navy hover:bg-mint/30 transition-colors">研習足跡</a>
+          <a href="#contact" class="px-3 py-2 rounded-xl font-bold text-sm text-navy hover:bg-coral/30 transition-colors">聯絡我</a>
+          <button
+            type="button"
+            data-open-card
+            class="ml-1 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl font-bold text-sm bg-sakura text-white playful-btn cursor-pointer"
+          >
+            <i data-lucide="qr-code" class="w-4 h-4"></i>
+            <span>出示名片</span>
+          </button>
+        </nav>
 
-        <div id="philosophy" class="tab-content">
-            <h2>AI 輔助與數位教學理念</h2>
-            <p>在教學與行政工作中，我秉持以下原則：</p>
-            <ul>
-                <li><strong>重視學習歷程：</strong> 特別重視教師的專業判斷與學生的學習歷程。</li>
-                <li><strong>AI 為輔，思考為主：</strong> 不希望 AI 直接代寫或取代人類思考，而是將 AI 作為協助整理架構、潤稿與提供不同觀點的強大工具。</li>
-                <li><strong>穩中求進：</strong> 支持數位學習與 AI 融入教學，但同時也高度重視課程的穩定性，以及既有教學經驗的累積與傳承。</li>
-            </ul>
+        <!-- 手機版右側按鈕組（名片 + 漢堡選單） -->
+        <div class="flex md:hidden items-center gap-2">
+          <button
+            type="button"
+            data-open-card
+            aria-label="出示數位名片"
+            class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-sakura text-white font-bold text-xs playful-btn"
+          >
+            <i data-lucide="qr-code" class="w-4 h-4"></i>
+            <span>名片</span>
+          </button>
+          <button id="mobile-menu-btn" type="button" aria-label="開啟導覽選單" class="p-2.5 rounded-xl bg-white playful-btn">
+            <i data-lucide="menu" class="w-5 h-5 text-navy"></i>
+          </button>
         </div>
-
-        <div id="contact" class="tab-content">
-            <h2>學校與聯絡資訊</h2>
-            <p>歡迎交流數位教學與課程發展經驗：</p>
-            <ul>
-                <li><strong>服務學校：</strong> 高雄市大樹區龍目國小</li>
-                <li><strong>學校地址：</strong> 高雄市大樹區龍目路56號</li>
-                <li><strong>招生/聯絡專線：</strong> 07-6514110 #20</li>
-                <li><strong>推動特色：</strong> 活力、尊重、創新；英語、數位、藝文。</li>
-            </ul>
-        </div>
+      </div>
     </div>
 
-    <footer>
-        <p>&copy; 2026 吳源豐 (Wu Yuan-feng). All Rights Reserved.</p>
-    </footer>
+    <!-- 手機版下拉選單 -->
+    <div id="mobile-menu" class="hidden md:hidden bg-cream border-t-2 border-navy px-4 pt-3 pb-5 space-y-2 shadow-lg">
+      <a href="#about" class="mobile-nav-link block px-4 py-3 rounded-xl font-bold text-navy bg-white border-2 border-navy">關於我與專業歷程</a>
+      <a href="#portfolio" class="mobile-nav-link block px-4 py-3 rounded-xl font-bold text-navy bg-white border-2 border-navy">互動專案作品集</a>
+      <a href="#footprint" class="mobile-nav-link block px-4 py-3 rounded-xl font-bold text-navy bg-white border-2 border-navy">研習與演講足跡</a>
+      <a href="#contact" class="mobile-nav-link block px-4 py-3 rounded-xl font-bold text-navy bg-white border-2 border-navy">聯絡與研習邀約</a>
+    </div>
+  </header>
 
-    <script>
-        function openTab(tabName) {
-            // 隱藏所有分頁內容
-            const tabContents = document.querySelectorAll('.tab-content');
-            tabContents.forEach(content => {
-                content.classList.remove('active');
-            });
+  <main id="top">
+    <!-- ==================== 2. Hero 首屏形象區 + 3D 翻轉拍立得 ==================== -->
+    <section class="pt-10 pb-14 sm:pt-14 sm:pb-20">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
 
-            // 移除所有按鈕的 active 狀態
-            const tabButtons = document.querySelectorAll('.tab-button');
-            tabButtons.forEach(button => {
-                button.classList.remove('active');
-            });
+          <!-- 左側個人介紹與數據亮點 -->
+          <div class="lg:col-span-7 space-y-6">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-sunshine playful-badge text-sm font-bold text-navy">
+              <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+              <span>哈囉！歡迎來到我的數位教學實驗室</span>
+            </div>
 
-            // 顯示點擊的分頁並加上 active 狀態
-            document.getElementById(tabName).classList.add('active');
-            event.currentTarget.classList.add('active');
+            <div class="space-y-3">
+              <h1 class="font-display font-black text-4xl sm:text-5xl text-navy leading-tight tracking-tight">
+                <span class="relative inline-block px-1">
+                  <span class="relative z-10">吳源豐</span>
+                  <span class="absolute bottom-1 left-0 w-full h-3 sm:h-4 bg-sakura/50 -z-0 rounded-md"></span>
+                </span>
+                <span class="text-2xl sm:text-3xl font-bold text-slate-600 ml-1">Robinson</span>
+              </h1>
+              <p class="text-base sm:text-xl font-bold text-sky leading-snug">
+                高雄市大樹區龍目國小 學輔主任兼資訊執秘
+              </p>
+              <p class="text-base sm:text-lg text-slate-700 leading-relaxed max-w-2xl">
+                深耕國小教育與資訊推動，重視教師專業判斷與學生學習歷程，致力結合生成式 AI 與 4C、5E、四學架構，打造免安裝、跨裝置的互動教具與校務行政系統。
+              </p>
+            </div>
+
+            <!-- CTA 按鈕 -->
+            <div class="flex flex-wrap items-center gap-3.5 pt-1">
+              <a href="#portfolio" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-sky text-white font-bold text-base playful-btn">
+                <i data-lucide="rocket" class="w-5 h-5"></i>
+                <span>瀏覽作品集</span>
+              </a>
+              <a href="#footprint" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-sunshine text-navy font-bold text-base playful-btn">
+                <i data-lucide="presentation" class="w-5 h-5"></i>
+                <span>研習與演講足跡</span>
+              </a>
+              <button
+                type="button"
+                data-open-card
+                class="inline-flex items-center gap-2 px-5 py-3.5 rounded-2xl bg-white text-navy font-bold text-base playful-btn cursor-pointer"
+              >
+                <i data-lucide="qr-code" class="w-5 h-5 text-sakura"></i>
+                <span>出示名片</span>
+              </button>
+            </div>
+
+            <!-- 三大數據小卡 -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3">
+              <div class="playful-card rounded-2xl p-4 bg-sunshine/35">
+                <div class="font-display font-black text-3xl text-navy">20+ <span class="text-base font-bold">年</span></div>
+                <p class="text-sm font-bold text-slate-700 mt-1">資訊執秘資歷</p>
+              </div>
+              <div class="playful-card rounded-2xl p-4 bg-mint/30">
+                <div class="font-display font-black text-3xl text-navy">13+ <span class="text-base font-bold">項</span></div>
+                <p class="text-sm font-bold text-slate-700 mt-1">AI 協作網頁專案</p>
+              </div>
+              <div class="playful-card rounded-2xl p-4 bg-sakura/25">
+                <div class="font-display font-black text-3xl text-navy">6 <span class="text-base font-bold">項</span></div>
+                <p class="text-sm font-bold text-slate-700 mt-1">教育部數位學習講師認證</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 右側：3D 翻轉拍立得卡片 + 防破圖 SVG 備援 -->
+          <div class="lg:col-span-5 flex justify-center lg:justify-end">
+            <div class="relative w-full max-w-sm px-3 py-4">
+              <!-- 背景裝飾圓 -->
+              <div class="absolute -top-3 -left-2 w-24 h-24 rounded-full bg-sakura/30 border-2 border-dashed border-navy/30 -z-10"></div>
+              <div class="absolute -bottom-3 -right-1 w-28 h-28 rounded-full bg-sunshine/45 border-2 border-dashed border-navy/30 -z-10"></div>
+
+              <!-- 3D 翻轉容器 -->
+              <div class="flip-scene">
+                <div id="polaroid-flip-card" class="flip-card" role="button" tabindex="0" aria-label="點擊翻轉拍立得查看教育理念">
+
+                  <!-- 正面：櫻花拍立得照片 -->
+                  <div class="flip-face rounded-3xl bg-white p-3.5 pb-5 relative">
+                    <!-- 頂部紙膠帶裝飾 -->
+                    <div class="w-24 h-6 bg-sunshine/95 border-2 border-navy rounded-sm absolute -top-3.5 left-1/2 -translate-x-1/2 -rotate-2 shadow-[2px_2px_0px_#1E293B] z-20"></div>
+
+                    <!-- 照片區（含防破圖備援 SVG） -->
+                    <div class="aspect-[4/5] w-full rounded-2xl overflow-hidden border-2 border-navy bg-sakura/15 relative">
+                      <img
+                        id="hero-portrait-img"
+                        src="盛開櫻花下的自拍樂趣.png"
+                        alt="吳源豐老師櫻花插畫照"
+                        class="w-full h-full object-cover object-center"
+                        onerror="handlePortraitFallback(this)"
+                      />
+                      <!-- 備援插畫頭像 SVG -->
+                      <div id="hero-portrait-fallback" class="hidden w-full h-full bg-gradient-to-b from-sky/25 via-sakura/20 to-ivory flex flex-col items-center justify-end p-4 relative">
+                        <svg viewBox="0 0 260 320" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="插畫頭像備援">
+                          <circle cx="52" cy="54" r="24" fill="#F472B6" fill-opacity="0.45" />
+                          <circle cx="212" cy="64" r="28" fill="#F472B6" fill-opacity="0.4" />
+                          <circle cx="132" cy="36" r="18" fill="#FBCFE8" />
+                          <path d="M40 120C44 124 48 124 52 120C48 116 44 116 40 120Z" fill="#F472B6" />
+                          <path d="M210 140C214 144 218 144 222 140C218 136 214 136 210 140Z" fill="#F472B6" />
+                          <path d="M44 320C48 258 84 236 130 236C176 236 212 258 216 320H44Z" fill="#334155" stroke="#1E293B" stroke-width="4" />
+                          <path d="M104 236L130 278L156 236" fill="#38BDF8" stroke="#1E293B" stroke-width="4" stroke-linejoin="round" />
+                          <rect x="114" y="206" width="32" height="36" rx="12" fill="#FCD5B5" stroke="#1E293B" stroke-width="4" />
+                          <circle cx="76" cy="156" r="13" fill="#FCD5B5" stroke="#1E293B" stroke-width="4" />
+                          <circle cx="184" cy="156" r="13" fill="#FCD5B5" stroke="#1E293B" stroke-width="4" />
+                          <rect x="80" y="96" width="100" height="122" rx="46" fill="#FCD5B5" stroke="#1E293B" stroke-width="4" />
+                          <path d="M78 136C78 96 102 78 130 78C158 78 182 96 182 136C170 118 154 110 130 110C106 110 90 118 78 136Z" fill="#3F2E26" stroke="#1E293B" stroke-width="4" stroke-linejoin="round" />
+                          <rect x="90" y="142" width="34" height="24" rx="7" fill="#FFFFFF" fill-opacity="0.7" stroke="#1E293B" stroke-width="3.5" />
+                          <rect x="136" y="142" width="34" height="24" rx="7" fill="#FFFFFF" fill-opacity="0.7" stroke="#1E293B" stroke-width="3.5" />
+                          <line x1="124" y1="154" x2="136" y2="154" stroke="#1E293B" stroke-width="3.5" />
+                          <circle cx="107" cy="154" r="4" fill="#1E293B" />
+                          <circle cx="153" cy="154" r="4" fill="#1E293B" />
+                          <path d="M110 184C118 196 142 196 150 184" stroke="#1E293B" stroke-width="4" stroke-linecap="round" />
+                          <circle cx="96" cy="176" r="6" fill="#F472B6" fill-opacity="0.45" />
+                          <circle cx="164" cy="176" r="6" fill="#F472B6" fill-opacity="0.45" />
+                        </svg>
+                      </div>
+
+                      <!-- 翻面提示膠囊 -->
+                      <div class="absolute bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap px-3.5 py-1.5 rounded-full bg-cream/95 border-2 border-navy shadow-[2px_2px_0px_#1E293B] text-xs font-bold text-navy flex items-center gap-1.5">
+                        <span>點擊翻面查看理念 🔄</span>
+                      </div>
+                    </div>
+
+                    <!-- 拍立得底部文字 -->
+                    <div class="mt-3.5 flex items-center justify-between px-1">
+                      <div>
+                        <p class="font-display font-bold text-base text-navy leading-tight">Robinson Wu</p>
+                        <p class="text-xs font-bold text-slate-500">盛開櫻花下的教育日常 🌸</p>
+                      </div>
+                      <span class="px-2.5 py-1 rounded-full bg-sakura/25 border-2 border-navy text-xs font-bold text-navy">
+                        高雄大樹
+                      </span>
+                    </div>
+                  </div>
+
+                  <!-- 背面：核心教育理念卡片 -->
+                  <div class="flip-face flip-face-back rounded-3xl bg-ivory p-6 flex flex-col justify-between">
+                    <div class="space-y-4">
+                      <div class="flex items-center justify-between">
+                        <span class="px-3 py-1 rounded-full bg-sakura text-white font-display font-bold text-xs playful-badge">
+                          教育核心理念
+                        </span>
+                        <span class="text-xs font-bold text-slate-500 flex items-center gap-1">
+                          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                          <span>點擊翻回</span>
+                        </span>
+                      </div>
+
+                      <div class="w-12 h-12 rounded-2xl bg-sunshine border-2 border-navy shadow-[3px_3px_0px_#1E293B] flex items-center justify-center">
+                        <i data-lucide="heart-handshake" class="w-6 h-6 text-navy"></i>
+                      </div>
+
+                      <blockquote class="text-base sm:text-lg font-bold text-navy leading-relaxed bg-white p-4 rounded-2xl border-2 border-navy shadow-[3px_3px_0px_#1E293B]">
+                        「重視教師的專業判斷與學生的學習歷程，善用生成式 AI 作為整理思緒與激發多元觀點的協作夥伴。」
+                      </blockquote>
+
+                      <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                        結合 4C、5E、四學等教學架構，讓數位科技以最有溫度的方式服務教學現場。
+                      </p>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2.5 pt-3">
+                      <a
+                        href="#contact"
+                        onclick="event.stopPropagation()"
+                        class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-sky text-white font-bold text-xs sm:text-sm playful-btn"
+                      >
+                        <i data-lucide="mail" class="w-4 h-4"></i>
+                        <span>聯絡我</span>
+                      </a>
+                      <button
+                        type="button"
+                        data-open-card
+                        onclick="event.stopPropagation()"
+                        class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-mint text-navy font-bold text-xs sm:text-sm playful-btn cursor-pointer"
+                      >
+                        <i data-lucide="qr-code" class="w-4 h-4"></i>
+                        <span>數位名片</span>
+                      </button>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+
+              <!-- 漂浮專長貼紙 -->
+              <div class="animate-float pointer-events-none absolute top-6 -left-2 sm:-left-6 z-20 px-3 py-1.5 rounded-2xl bg-sky text-white font-bold text-xs playful-badge flex items-center gap-1">
+                <i data-lucide="calculator" class="w-3.5 h-3.5"></i>
+                <span>國小數學</span>
+              </div>
+              <div class="animate-float-delayed pointer-events-none absolute top-1/2 -right-2 sm:-right-5 z-20 px-3 py-1.5 rounded-2xl bg-sunshine text-navy font-bold text-xs playful-badge flex items-center gap-1">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                <span>生成式 AI</span>
+              </div>
+              <div class="animate-float pointer-events-none absolute -bottom-2 left-4 z-20 px-3 py-1.5 rounded-2xl bg-mint text-navy font-bold text-xs playful-badge flex items-center gap-1">
+                <i data-lucide="trophy" class="w-3.5 h-3.5"></i>
+                <span>匹克球</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. 關於我與專業歷程 ==================== -->
+    <section id="about" class="py-14 sm:py-20 bg-white/85 border-y-[2.5px] border-navy">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-full bg-mint text-navy font-display font-bold text-xs uppercase tracking-wider playful-badge mb-2">About Me</span>
+            <h2 class="font-display font-black text-3xl sm:text-4xl text-navy">關於我與專業歷程</h2>
+          </div>
+          <p class="text-slate-600 font-medium max-w-md">
+            結合完整的學校各處室行政歷練與資訊科學背景，持續推動數位學習落地於教學現場。
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <!-- 左側個人學歷與教學理念 -->
+          <div class="lg:col-span-5 playful-card rounded-3xl p-6 sm:p-7 bg-cream space-y-5">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-2xl bg-sky text-white border-2 border-navy flex items-center justify-center shadow-[2px_2px_0px_#1E293B]">
+                <i data-lucide="user-check" class="w-6 h-6"></i>
+              </div>
+              <div>
+                <h3 class="font-display font-bold text-xl text-navy">教育與資訊跨界實踐者</h3>
+                <p class="text-sm font-bold text-slate-600">屏東教育大學 資訊科學系碩士</p>
+              </div>
+            </div>
+
+            <p class="text-slate-700 leading-relaxed">
+              現任<strong>高雄市大樹區龍目國小學輔主任兼資訊執秘</strong>，長期兼任學校資訊執秘逾 20 年，熟悉校園數位基礎建設與行政數位轉型。
+            </p>
+            <p class="text-slate-700 leading-relaxed">
+              教學專長涵蓋<strong>國小數學</strong>、<strong>資訊科技</strong>與<strong>匹克球教學</strong>。在數位與 AI 協作上，堅持以教師專業判斷與學生學習歷程為本，融入 <strong>4C、5E、四學</strong>等教學架構。
+            </p>
+
+            <div class="flex flex-wrap gap-2 pt-2">
+              <span class="px-3 py-1 rounded-full bg-sunshine/70 border-2 border-navy text-xs font-bold">資訊科學系碩士</span>
+              <span class="px-3 py-1 rounded-full bg-sky/30 border-2 border-navy text-xs font-bold">國小數學</span>
+              <span class="px-3 py-1 rounded-full bg-mint/40 border-2 border-navy text-xs font-bold">資訊科技</span>
+              <span class="px-3 py-1 rounded-full bg-sakura/30 border-2 border-navy text-xs font-bold">匹克球教學</span>
+            </div>
+          </div>
+
+          <!-- 右側行政歷練時間軸 -->
+          <div class="lg:col-span-7 playful-card rounded-3xl p-6 sm:p-7 bg-white">
+            <div class="flex items-center justify-between flex-wrap gap-2 mb-6">
+              <h3 class="font-display font-bold text-xl text-navy flex items-center gap-2">
+                <i data-lucide="milestone" class="w-5 h-5 text-sakura"></i>
+                <span>行政與資訊歷練時間軸</span>
+              </h3>
+              <span class="px-3 py-1 rounded-full bg-sunshine border-2 border-navy text-xs font-bold">兼任資訊執秘 20+ 年</span>
+            </div>
+
+            <div class="relative pl-6 sm:pl-8 space-y-4 before:content-[''] before:absolute before:left-2.5 sm:before:left-3 before:top-2 before:bottom-2 before:w-1 before:bg-navy before:rounded-full">
+              <div class="relative">
+                <span class="absolute -left-[22px] sm:-left-[26px] top-1.5 w-5 h-5 rounded-full bg-sky border-2 border-navy"></span>
+                <div class="p-3.5 rounded-2xl bg-sky/10 border-2 border-navy flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h4 class="font-bold text-navy">學務主任</h4>
+                    <p class="text-xs sm:text-sm text-slate-600">推動學生事務、品格教育、健康促進與多元社團</p>
+                  </div>
+                  <span class="text-xs font-display font-bold px-2.5 py-0.5 rounded-full bg-white border-2 border-navy">2 年</span>
+                </div>
+              </div>
+
+              <div class="relative">
+                <span class="absolute -left-[22px] sm:-left-[26px] top-1.5 w-5 h-5 rounded-full bg-mint border-2 border-navy"></span>
+                <div class="p-3.5 rounded-2xl bg-mint/15 border-2 border-navy flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h4 class="font-bold text-navy">總務主任</h4>
+                    <p class="text-xs sm:text-sm text-slate-600">統籌校園環境營造、資訊設備建置與經費管理</p>
+                  </div>
+                  <span class="text-xs font-display font-bold px-2.5 py-0.5 rounded-full bg-white border-2 border-navy">2 年</span>
+                </div>
+              </div>
+
+              <div class="relative">
+                <span class="absolute -left-[22px] sm:-left-[26px] top-1.5 w-5 h-5 rounded-full bg-sunshine border-2 border-navy"></span>
+                <div class="p-3.5 rounded-2xl bg-sunshine/25 border-2 border-navy flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h4 class="font-bold text-navy">教務主任</h4>
+                    <p class="text-xs sm:text-sm text-slate-600">深耕課程發展、教師專業社群與數位教學融入</p>
+                  </div>
+                  <span class="text-xs font-display font-bold px-2.5 py-0.5 rounded-full bg-white border-2 border-navy">10 年</span>
+                </div>
+              </div>
+
+              <div class="relative">
+                <span class="absolute -left-[22px] sm:-left-[26px] top-1.5 w-5 h-5 rounded-full bg-sakura border-2 border-navy"></span>
+                <div class="p-3.5 rounded-2xl bg-sakura/15 border-2 border-navy flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h4 class="font-bold text-navy">學輔主任兼資訊執秘</h4>
+                    <p class="text-xs sm:text-sm text-slate-600">整合學生輔導、校務數位轉型與 AI 協作工具研發</p>
+                  </div>
+                  <span class="text-xs font-display font-bold px-2.5 py-0.5 rounded-full bg-sakura text-white border-2 border-navy">現任</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 專業認證徽章牆 -->
+        <div class="space-y-4">
+          <h3 class="font-display font-bold text-xl text-navy flex items-center gap-2">
+            <i data-lucide="award" class="w-5 h-5 text-sky"></i>
+            <span>專業認證徽章牆</span>
+          </h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="playful-card playful-card-hover rounded-2xl p-5 bg-sunshine/30 space-y-3">
+              <div class="w-10 h-10 rounded-xl bg-sunshine border-2 border-navy flex items-center justify-center">
+                <i data-lucide="book-open-check" class="w-5 h-5 text-navy"></i>
+              </div>
+              <div>
+                <h4 class="font-bold text-navy text-base">教育部數位學習講師</h4>
+                <p class="text-xs sm:text-sm text-slate-700 mt-1">A1、A2、A3、B3、B5-1、B5-2（國小數學）</p>
+              </div>
+            </div>
+
+            <div class="playful-card playful-card-hover rounded-2xl p-5 bg-sky/20 space-y-3">
+              <div class="w-10 h-10 rounded-xl bg-sky border-2 border-navy flex items-center justify-center">
+                <i data-lucide="compass" class="w-5 h-5 text-white"></i>
+              </div>
+              <div>
+                <h4 class="font-bold text-navy text-base">高雄市數推辦專家教師</h4>
+                <p class="text-xs sm:text-sm text-slate-700 mt-1">數位學習推動辦公室專家教師 & 手把手陪伴領航教師</p>
+              </div>
+            </div>
+
+            <div class="playful-card playful-card-hover rounded-2xl p-5 bg-mint/25 space-y-3">
+              <div class="w-10 h-10 rounded-xl bg-mint border-2 border-navy flex items-center justify-center">
+                <i data-lucide="badge-check" class="w-5 h-5 text-navy"></i>
+              </div>
+              <div>
+                <h4 class="font-bold text-navy text-base">Google Certified Educator</h4>
+                <p class="text-xs sm:text-sm text-slate-700 mt-1">Level 1 & Level 2 國際認證教育家</p>
+              </div>
+            </div>
+
+            <div class="playful-card playful-card-hover rounded-2xl p-5 bg-sakura/20 space-y-3">
+              <div class="w-10 h-10 rounded-xl bg-sakura border-2 border-navy flex items-center justify-center">
+                <i data-lucide="sparkles" class="w-5 h-5 text-white"></i>
+              </div>
+              <div>
+                <h4 class="font-bold text-navy text-base">Gemini AI 講師</h4>
+                <p class="text-xs sm:text-sm text-slate-700 mt-1">實踐生成式 AI 融入備課、課堂互動與教具共創</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. 互動專案作品集 (共用 GAS JSON API) ==================== -->
+    <section id="portfolio" class="py-14 sm:py-20">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-7">
+
+        <!-- 標題與同步狀態列 -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-full bg-sky text-white font-display font-bold text-xs uppercase tracking-wider playful-badge mb-2">Interactive Portfolio</span>
+            <h2 class="font-display font-black text-3xl sm:text-4xl text-navy">互動專案作品集</h2>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <span data-sync-badge class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-100 text-navy font-bold text-xs border-2 border-navy">
+              <span>📦 內建備援資料</span>
+            </span>
+            <button
+              type="button"
+              data-refresh-all
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white text-navy font-bold text-xs playful-btn cursor-pointer"
+            >
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              <span>重新同步</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 篩選列：五大分類 + 搜尋框 + 只看可線上體驗開關 -->
+        <div class="playful-card rounded-2xl p-4 sm:p-5 bg-white space-y-4">
+          <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
+            <div id="filter-buttons" class="flex flex-wrap items-center gap-2"></div>
+
+            <div class="relative w-full lg:w-72">
+              <i data-lucide="search" class="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              <input
+                id="project-search"
+                type="text"
+                placeholder="搜尋專案名稱、技術或關鍵字..."
+                class="w-full pl-10 pr-9 py-2.5 rounded-xl bg-cream border-2 border-navy text-sm font-medium text-navy placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky"
+              />
+              <button id="clear-search-btn" type="button" aria-label="清除搜尋" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-sakura">
+                <i data-lucide="x-circle" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- 狀態分流快速開關列 -->
+          <div class="pt-3 border-t-2 border-dashed border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <label for="online-only-toggle" class="inline-flex items-center gap-3 cursor-pointer select-none">
+              <div class="relative">
+                <input id="online-only-toggle" type="checkbox" class="sr-only" />
+                <div id="toggle-track" class="toggle-track w-12 h-6 rounded-full bg-slate-200 border-2 border-navy"></div>
+                <div id="toggle-thumb" class="toggle-thumb absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white border-2 border-navy"></div>
+              </div>
+              <span class="text-sm font-bold text-navy flex items-center gap-1.5">
+                <span>🟢 只看可線上體驗</span>
+              </span>
+            </label>
+
+            <div class="flex flex-wrap items-center gap-2 text-xs font-bold text-slate-600">
+              <span class="px-2 py-0.5 rounded-md bg-emerald-100 border border-navy/40">🟢 線上體驗</span>
+              <span class="px-2 py-0.5 rounded-md bg-sky/20 border border-navy/40">🏫 校內專用</span>
+              <span class="px-2 py-0.5 rounded-md bg-amber-100 border border-navy/40">🛠️ 開發中</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 專案載入骨架 -->
+        <div id="projects-skeleton" class="hidden grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div class="playful-card rounded-3xl p-6 space-y-4 animate-pulse">
+            <div class="flex justify-between"><div class="w-12 h-12 rounded-2xl bg-slate-200"></div><div class="w-20 h-6 rounded-full bg-slate-200"></div></div>
+            <div class="h-6 bg-slate-200 rounded w-3/4"></div>
+            <div class="space-y-2"><div class="h-4 bg-slate-200 rounded"></div><div class="h-4 bg-slate-200 rounded w-5/6"></div></div>
+          </div>
+          <div class="playful-card rounded-3xl p-6 space-y-4 animate-pulse">
+            <div class="flex justify-between"><div class="w-12 h-12 rounded-2xl bg-slate-200"></div><div class="w-20 h-6 rounded-full bg-slate-200"></div></div>
+            <div class="h-6 bg-slate-200 rounded w-2/3"></div>
+            <div class="space-y-2"><div class="h-4 bg-slate-200 rounded"></div><div class="h-4 bg-slate-200 rounded w-4/5"></div></div>
+          </div>
+          <div class="playful-card rounded-3xl p-6 space-y-4 animate-pulse">
+            <div class="flex justify-between"><div class="w-12 h-12 rounded-2xl bg-slate-200"></div><div class="w-20 h-6 rounded-full bg-slate-200"></div></div>
+            <div class="h-6 bg-slate-200 rounded w-3/4"></div>
+            <div class="space-y-2"><div class="h-4 bg-slate-200 rounded"></div><div class="h-4 bg-slate-200 rounded w-5/6"></div></div>
+          </div>
+        </div>
+
+        <!-- 專案卡片網格 -->
+        <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+        <!-- 專案查無結果提示 -->
+        <div id="empty-state" class="hidden playful-card rounded-3xl p-10 bg-white text-center space-y-3">
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-sunshine/50 border-2 border-navy flex items-center justify-center">
+            <i data-lucide="search-x" class="w-7 h-7 text-navy"></i>
+          </div>
+          <h3 class="font-display font-bold text-xl text-navy">找不到符合條件的專案</h3>
+          <p class="text-sm text-slate-600">請試著切換分類、關閉「只看可線上體驗」開關或清除搜尋關鍵字。</p>
+          <button id="reset-filters-btn" type="button" class="mt-2 px-5 py-2 rounded-xl bg-sky text-white font-bold text-sm playful-btn cursor-pointer">顯示全部專案</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. 動態「研習與演講足跡」區塊 (v1.3.0 核心升級) ==================== -->
+    <section id="footprint" class="py-14 sm:py-20 bg-ivory border-y-[2.5px] border-navy">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-7">
+
+        <!-- 標題與同步狀態列 -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="inline-block px-3 py-1 rounded-full bg-coral text-white font-display font-bold text-xs uppercase tracking-wider playful-badge">Speaking Footprint</span>
+              <span id="workshops-total-badge" class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-sunshine text-navy font-display font-bold text-xs playful-badge">
+                共 4 場紀錄
+              </span>
+            </div>
+            <h2 class="font-display font-black text-3xl sm:text-4xl text-navy">研習與演講足跡</h2>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <span data-sync-badge class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-100 text-navy font-bold text-xs border-2 border-navy">
+              <span>📦 內建備援資料</span>
+            </span>
+            <button
+              type="button"
+              data-refresh-all
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white text-navy font-bold text-xs playful-btn cursor-pointer"
+            >
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              <span>重新同步</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 動態分類篩選列 -->
+        <div class="playful-card rounded-2xl p-4 sm:p-5 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div id="workshop-filter-buttons" class="flex flex-wrap items-center gap-2"></div>
+          <p class="text-xs font-bold text-slate-500 flex items-center gap-1.5 shrink-0">
+            <i data-lucide="arrow-down-wide-narrow" class="w-4 h-4 text-coral"></i>
+            <span>置頂精選優先，依日期由新到舊</span>
+          </p>
+        </div>
+
+        <!-- 研習載入骨架 -->
+        <div id="workshops-skeleton" class="hidden grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="playful-card rounded-3xl p-6 space-y-3 animate-pulse">
+            <div class="flex gap-2"><div class="w-24 h-6 rounded-full bg-slate-200"></div><div class="w-16 h-6 rounded-full bg-slate-200"></div></div>
+            <div class="h-6 bg-slate-200 rounded w-3/4"></div>
+            <div class="h-4 bg-slate-200 rounded w-full"></div>
+          </div>
+          <div class="playful-card rounded-3xl p-6 space-y-3 animate-pulse">
+            <div class="flex gap-2"><div class="w-24 h-6 rounded-full bg-slate-200"></div><div class="w-16 h-6 rounded-full bg-slate-200"></div></div>
+            <div class="h-6 bg-slate-200 rounded w-2/3"></div>
+            <div class="h-4 bg-slate-200 rounded w-5/6"></div>
+          </div>
+        </div>
+
+        <!-- 研習卡片網格 -->
+        <div id="workshops-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+
+        <!-- 研習空狀態 -->
+        <div id="workshops-empty" class="hidden playful-card rounded-3xl p-10 bg-white text-center space-y-2">
+          <p class="font-display font-bold text-lg text-navy">目前此分類尚無研習紀錄</p>
+          <p class="text-sm text-slate-600">可切換「全部」瀏覽所有分享足跡。</p>
+        </div>
+
+        <!-- 自動收合展開按鈕（超過 6 場時自動顯示） -->
+        <div id="workshops-toggle-wrap" class="hidden text-center pt-2">
+          <button
+            id="workshops-toggle-btn"
+            type="button"
+            class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-white text-navy font-bold text-sm sm:text-base playful-btn cursor-pointer"
+          >
+            <i data-lucide="chevron-down" class="w-4 h-4 text-coral"></i>
+            <span id="workshops-toggle-label">展開更多研習足跡</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. 聯絡與研習邀約區 ==================== -->
+    <section id="contact" class="py-14 sm:py-20">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="playful-card rounded-3xl p-6 sm:p-10 bg-white grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-6 space-y-4">
+            <span class="inline-block px-3 py-1 rounded-full bg-mint text-navy font-display font-bold text-xs uppercase tracking-wider playful-badge">Contact & Invite</span>
+            <h2 class="font-display font-black text-3xl sm:text-4xl text-navy">聯絡交流與研習邀約</h2>
+            <p class="text-slate-600 leading-relaxed">
+              歡迎各級學校、教師社群或教育夥伴聯繫交流數位教學、生成式 AI 工作坊或互動教具共創！
+            </p>
+            <div class="pt-2">
+              <button
+                type="button"
+                data-open-card
+                class="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-sakura text-white font-bold text-base playful-btn cursor-pointer"
+              >
+                <i data-lucide="qr-code" class="w-5 h-5"></i>
+                <span>出示數位名片 QR Code</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 space-y-3.5">
+            <!-- Email -->
+            <div class="p-4 rounded-2xl bg-cream border-2 border-navy space-y-3">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 shrink-0 rounded-xl bg-sakura/20 border-2 border-navy flex items-center justify-center">
+                  <i data-lucide="mail" class="w-5 h-5 text-sakura"></i>
+                </div>
+                <div class="min-w-0">
+                  <p class="text-xs font-bold text-slate-500">電子信箱 Email</p>
+                  <a href="mailto:wu.yuanfeng@gmail.com" class="font-display font-bold text-navy hover:text-sky break-all">wu.yuanfeng@gmail.com</a>
+                </div>
+              </div>
+              <div class="flex gap-2">
+                <button type="button" data-copy-email class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-sunshine text-navy font-bold text-xs sm:text-sm playful-btn cursor-pointer">
+                  <i data-lucide="copy" class="w-4 h-4"></i>
+                  <span>複製信箱</span>
+                </button>
+                <a href="mailto:wu.yuanfeng@gmail.com" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-sky text-white font-bold text-xs sm:text-sm playful-btn">
+                  <i data-lucide="send" class="w-4 h-4"></i>
+                  <span>直接寄信</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- 學校地址 -->
+            <div class="p-4 rounded-2xl bg-cream border-2 border-navy flex items-start gap-3">
+              <div class="w-10 h-10 shrink-0 rounded-xl bg-sky/20 border-2 border-navy flex items-center justify-center">
+                <i data-lucide="school" class="w-5 h-5 text-sky"></i>
+              </div>
+              <div>
+                <p class="text-xs font-bold text-slate-500">服務學校與地址</p>
+                <p class="font-bold text-navy">高雄市大樹區龍目國小</p>
+                <p class="text-sm text-slate-600">高雄市大樹區龍目路56號</p>
+              </div>
+            </div>
+
+            <!-- 學校電話 -->
+            <div class="p-4 rounded-2xl bg-cream border-2 border-navy flex items-center gap-3">
+              <div class="w-10 h-10 shrink-0 rounded-xl bg-mint/25 border-2 border-navy flex items-center justify-center">
+                <i data-lucide="phone" class="w-5 h-5 text-emerald-700"></i>
+              </div>
+              <div>
+                <p class="text-xs font-bold text-slate-500">聯絡電話</p>
+                <a href="tel:07-6514110" class="font-display font-bold text-navy hover:text-sky">07-6514110</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== 7. 頁尾 (Footer) ==================== -->
+  <footer class="bg-navy text-white border-t-4 border-sunshine py-8">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="text-center sm:text-left space-y-1.5">
+        <p class="font-bold text-sm sm:text-base">© 2026 吳源豐｜數位教學與 AI 共創作品集</p>
+        <div class="text-xs text-slate-300 flex flex-wrap items-center justify-center sm:justify-start gap-2">
+          <button
+            type="button"
+            data-open-changelog
+            class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-sakura text-white font-display font-bold border border-white hover:bg-sunshine hover:text-navy transition-colors cursor-pointer"
+          >
+            <span data-version-text>v1.3.0</span>
+            <i data-lucide="history" class="w-3 h-3"></i>
+          </button>
+          <span>•</span>
+          <span>最後更新：<span data-updated-text>2026-12-09 (UTC+8)</span></span>
+        </div>
+      </div>
+
+      <a href="#top" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-sunshine text-navy font-bold text-sm border-2 border-white shadow-[3px_3px_0px_#FFFFFF] hover:-translate-y-0.5 transition-transform">
+        <i data-lucide="arrow-up" class="w-4 h-4"></i>
+        <span>回到頂部</span>
+      </a>
+    </div>
+  </footer>
+
+  <!-- ==================== 專案詳情與 QR Code 彈窗 ==================== -->
+  <div id="project-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-navy/65 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto playful-card rounded-3xl bg-cream p-6 sm:p-8">
+      <button id="close-project-modal-btn" type="button" aria-label="關閉視窗" class="absolute top-4 right-4 p-2 rounded-xl bg-white playful-btn cursor-pointer">
+        <i data-lucide="x" class="w-5 h-5 text-navy"></i>
+      </button>
+      <div id="project-modal-content" class="space-y-5 pr-2"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 數位名片 QR Code 彈窗 ==================== -->
+  <div id="card-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-navy/65 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="card-modal-title">
+    <div class="relative w-full max-w-md max-h-[92vh] overflow-y-auto playful-card rounded-3xl bg-white p-6 sm:p-7 text-center space-y-5">
+      <button id="close-card-modal-btn" type="button" aria-label="關閉數位名片" class="absolute top-4 right-4 p-2 rounded-xl bg-cream playful-btn cursor-pointer">
+        <i data-lucide="x" class="w-5 h-5 text-navy"></i>
+      </button>
+
+      <div class="space-y-2 pt-1">
+        <span class="inline-block px-3 py-0.5 rounded-full bg-sakura text-white font-display font-bold text-xs playful-badge">數位名片 Digital Card</span>
+        <h3 id="card-modal-title" class="font-display font-black text-2xl text-navy">吳源豐 Robinson</h3>
+        <p class="text-sm font-bold text-sky">高雄市大樹區龍目國小 學輔主任兼資訊執秘</p>
+        <p class="text-xs font-medium text-slate-500">wu.yuanfeng@gmail.com</p>
+      </div>
+
+      <div class="p-5 rounded-2xl bg-ivory border-2 border-navy inline-block mx-auto shadow-[4px_4px_0px_#1E293B]">
+        <div id="business-card-qr" class="qr-box bg-white p-2.5 rounded-xl border-2 border-navy"></div>
+        <p class="text-xs font-bold text-navy mt-3 flex items-center justify-center gap-1">
+          <i data-lucide="scan-line" class="w-3.5 h-3.5 text-sakura"></i>
+          <span>手機掃描立即開啟個人作品集</span>
+        </p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 pt-1">
+        <button id="copy-site-url-btn" type="button" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-sky text-white font-bold text-sm playful-btn cursor-pointer">
+          <i data-lucide="link" class="w-4 h-4"></i>
+          <span>複製網站連結</span>
+        </button>
+        <button type="button" data-copy-email class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-sunshine text-navy font-bold text-sm playful-btn cursor-pointer">
+          <i data-lucide="mail" class="w-4 h-4"></i>
+          <span>複製 Email</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 版本更新紀錄彈窗 (Changelog Modal) ==================== -->
+  <div id="changelog-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-navy/65 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="changelog-title">
+    <div class="relative w-full max-w-lg max-h-[85vh] overflow-y-auto playful-card rounded-3xl bg-cream p-6 sm:p-7">
+      <button id="close-changelog-btn" type="button" aria-label="關閉更新紀錄" class="absolute top-4 right-4 p-2 rounded-xl bg-white playful-btn cursor-pointer">
+        <i data-lucide="x" class="w-5 h-5 text-navy"></i>
+      </button>
+
+      <div class="space-y-5">
+        <div class="flex items-center gap-3 pr-10">
+          <div class="w-11 h-11 rounded-2xl bg-sakura text-white border-2 border-navy shadow-[2px_2px_0px_#1E293B] flex items-center justify-center">
+            <i data-lucide="history" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 id="changelog-title" class="font-display font-black text-2xl text-navy">版本更新紀錄</h3>
+            <p class="text-xs font-bold text-slate-500">個人作品集演進歷程</p>
+          </div>
+        </div>
+
+        <div class="space-y-3.5">
+          <!-- v1.3.0 -->
+          <div class="p-4 rounded-2xl bg-white border-2 border-navy shadow-[3px_3px_0px_#1E293B] space-y-2">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-sakura text-white font-display font-bold text-xs border-2 border-navy">v1.3.0 最新</span>
+              <span class="text-xs font-display font-bold text-slate-500">2026-12-09 (UTC+8)</span>
+            </div>
+            <p class="text-sm text-slate-700 leading-relaxed">
+              「研習與演講足跡」正式接入 Google Sheets (GAS JSON) API，與作品集共用單一請求；支援動態分類篩選、置頂精選標記、簡報資源連結按鈕，以及超過 6 場自動收合展開機制。
+            </p>
+          </div>
+
+          <!-- v1.2.0 -->
+          <div class="p-4 rounded-2xl bg-white border-2 border-navy space-y-2">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-coral text-white font-display font-bold text-xs border-2 border-navy">v1.2.0</span>
+              <span class="text-xs font-display font-bold text-slate-500">2026-12-09 (UTC+8)</span>
+            </div>
+            <p class="text-sm text-slate-700 leading-relaxed">
+              新增 Google Sheets (GAS JSON) 外掛資料源、拍立得 3D 翻轉互動與防破圖備援、專案狀態分流與線上體驗開關、專案與數位名片 QR Code、OG 社群預覽圖卡。
+            </p>
+          </div>
+
+          <!-- v1.1.0 -->
+          <div class="p-4 rounded-2xl bg-white border-2 border-navy space-y-2">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-sky text-white font-display font-bold text-xs border-2 border-navy">v1.1.0</span>
+              <span class="text-xs font-display font-bold text-slate-500">2026-12-09 (UTC+8)</span>
+            </div>
+            <p class="text-sm text-slate-700 leading-relaxed">
+              新增櫻花插畫風格個人形象照、補上「水果忍者互動網頁遊戲」與「專案經費控管系統」（共 13 項作品）、加入版本序號顯示。
+            </p>
+          </div>
+
+          <!-- v1.0.0 -->
+          <div class="p-4 rounded-2xl bg-white border-2 border-navy space-y-2">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-mint text-navy font-display font-bold text-xs border-2 border-navy">v1.0.0</span>
+              <span class="text-xs font-display font-bold text-slate-500">2026-12-09 (UTC+8)</span>
+            </div>
+            <p class="text-sm text-slate-700 leading-relaxed">
+              初版上線，採用活潑教育插畫風，收錄 11 項 AI 協作專案與個人專業歷程。
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 提示訊息 Toast ==================== -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2 px-5 py-3 rounded-2xl bg-mint text-navy font-bold text-sm border-2 border-navy shadow-[4px_4px_0px_#1E293B]">
+    <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+    <span id="toast-message">已複製到剪貼簿！</span>
+  </div>
+
+  <!-- ==================== JavaScript 資料外掛、動態渲染與互動邏輯 ==================== -->
+  <script>
+    /**
+     * =========================================================================
+     * 【全域設定區 - CONFIG】
+     * 使用方式：
+     * 將您部署完成的 Google Apps Script 網頁應用程式網址（結尾為 /exec）
+     * 貼入下方 GAS_API_URL，即可同時即時同步「專案作品集」與「研習與演講足跡」。
+     * =========================================================================
+     */
+    const CONFIG = {
+      VERSION: 'v1.3.0',
+      UPDATED_AT: '2026-12-09 (UTC+8)',
+      GAS_API_URL: 'https://script.google.com/macros/s/AKfycbxzzb0Vm9sM-B1QI_bkPCL_u2gavOKzjAhF0Dd-GDSJi3ABYzR5-B2mkj1rMoZCzX8z/exec',
+      WORKSHOPS_INITIAL_VISIBLE: 6
+    };
+
+    /**
+     * 內建備援專案資料（對應 Code.gs 的 13 項預設作品）
+     */
+    const DEFAULT_PROJECTS = [
+      {
+        id: 'proj-01',
+        title: '水果忍者互動網頁遊戲',
+        category: '遊戲化學習',
+        status: 'online',
+        summary: 'HTML5 Canvas 經典切水果，含雙模式、香蕉道具、連擊音效與雲端排行榜。',
+        description: '採用按住拖曳防誤觸與線段距離判定，內建經典與禪宗雙模式、冰凍/狂熱/雙倍香蕉道具、Tone.js 動態音效及 Firebase 雲端排行榜。',
+        tags: ['HTML5 Canvas', 'Tone.js', 'Firebase'],
+        url: '',
+        icon: '🍉',
+        isNew: true,
+        enabled: true,
+        order: 1
+      },
+      {
+        id: 'proj-02',
+        title: '專案經費控管系統',
+        category: '校務行政',
+        status: 'internal',
+        summary: '即時掌握學校各專案撥款、經常門/資本門支出、餘額與核銷截止日。',
+        description: '專為學校行政人員打造的輕量經費追蹤系統，結合 Google Sheets 與 GAS，協助掌握各項補助計畫執行進度與核銷提醒。',
+        tags: ['GAS', 'Google Sheets', '校務行政'],
+        url: '',
+        icon: '💰',
+        isNew: true,
+        enabled: true,
+        order: 2
+      },
+      {
+        id: 'proj-03',
+        title: '歡樂幾何拼接',
+        category: '互動教學',
+        status: 'online',
+        summary: '國小六年級圓形與扇形面積互動教具，專為平板觸控教學優化。',
+        description: '透過拖曳拼接與旋轉操作，讓學生直覺理解圓形、扇形與複合圖形的面積切割與重組概念，適配 iPad 與電子白板。',
+        tags: ['HTML5', 'SVG', '國小數學', '平板優化'],
+        url: 'https://dafeng1025.github.io/0121-area.html',
+        icon: '📐',
+        isNew: false,
+        enabled: true,
+        order: 3
+      },
+      {
+        id: 'proj-04',
+        title: '多處室校務晨會數位佈告欄',
+        category: '校務行政',
+        status: 'internal',
+        summary: '整合八大處室週行事曆、點擊放大、QR Code、畫筆標註與研習專區。',
+        description: '前後端分離架構（GitHub Pages + GAS），支援雙簡報模式、虛擬雷射筆、螢幕標註截圖、會議紀錄匯出與雙重 PIN 碼鎖定。',
+        tags: ['GitHub Pages', 'GAS', 'Google Sheets'],
+        url: '',
+        icon: '📋',
+        isNew: false,
+        enabled: true,
+        order: 4
+      },
+      {
+        id: 'proj-05',
+        title: '島嶼匹克球 3D / 復古 8-bit 匹克球',
+        category: '遊戲化學習',
+        status: 'online',
+        summary: '內建匹克球雙彈跳與廚房區規則、雙打計分與 AI 對戰模擬。',
+        description: '將匹克球教學規則數位化，支援手機虛擬搖桿與 ABCD 擊球控制，幫助學生在課堂內外快速熟悉規則與跑位觀念。',
+        tags: ['HTML5', '3D/8-bit', '體育教學'],
+        url: '',
+        icon: '🏓',
+        isNew: false,
+        enabled: true,
+        order: 5
+      },
+      {
+        id: 'proj-06',
+        title: '3D 數理與自然視覺化工具組',
+        category: '互動教學',
+        status: 'online',
+        summary: '含 3D 心臟血液循環、等高線剖面、衛星氣象地球儀與元素週期表。',
+        description: '將抽象的自然科學與數理概念轉化為可自由旋轉觀察的互動 3D 模型，提升課堂視覺化探究成效。',
+        tags: ['Three.js', '3D視覺化', '自然科學'],
+        url: '',
+        icon: '🌍',
+        isNew: false,
+        enabled: true,
+        order: 6
+      },
+      {
+        id: 'proj-07',
+        title: 'AI 協作教學提示詞庫',
+        category: 'AI 工具',
+        status: 'online',
+        summary: '整合 B5-1 研習實作與 Firebase 資料庫的教學 Prompt 檢索平台。',
+        description: '收錄教案設計、評量命題與行政減量等實戰提示詞，支援一鍵複製與分類篩選，協助教師快速上手生成式 AI。',
+        tags: ['Firebase', 'Generative AI', 'B5-1研習'],
+        url: '',
+        icon: '🤖',
+        isNew: false,
+        enabled: true,
+        order: 7
+      },
+      {
+        id: 'proj-08',
+        title: '班級事務看板',
+        category: '校務行政',
+        status: 'online',
+        summary: '支援小組計分、班務追蹤與本地 JSON 資料匯出入的班級經營工具。',
+        description: '免登入即可於教室大屏使用，輕鬆記錄課堂表現加扣分與每日聯絡事項，並支援設定檔備份與還原。',
+        tags: ['JavaScript', 'LocalStorage', '班級經營'],
+        url: '',
+        icon: '🏫',
+        isNew: false,
+        enabled: true,
+        order: 8
+      },
+      {
+        id: 'proj-09',
+        title: '校務會議紀錄與出缺席系統',
+        category: '校務行政',
+        status: 'internal',
+        summary: '結合 Google Apps Script 的自動化行政會議紀錄與線上簽到點名工具。',
+        description: '簡化會議簽到與紀錄歸檔流程，自動彙整出席統計並產出結構化紀錄表單。',
+        tags: ['GAS', '自動化行政'],
+        url: '',
+        icon: '📝',
+        isNew: false,
+        enabled: true,
+        order: 9
+      },
+      {
+        id: 'proj-10',
+        title: '班親會互動宣導網頁',
+        category: '校務行政',
+        status: 'online',
+        summary: '數位化親師溝通頁面，整合班級經營理念、行事曆與回饋表單。',
+        description: '取代傳統紙本宣導單，讓家長透過手機掃描 QR Code 即可隨時查閱學期重點與重要期程。',
+        tags: ['RWD', '親師溝通'],
+        url: '',
+        icon: '👨‍👩‍👧‍👦',
+        isNew: false,
+        enabled: true,
+        order: 10
+      },
+      {
+        id: 'proj-11',
+        title: '復古小瑪莉機台',
+        category: '遊戲化學習',
+        status: 'online',
+        summary: '仿台灣經典街機機制的 HTML5 互動抽獎與課堂趣味獎勵小遊戲。',
+        description: '結合跑燈音效與倍率機制，可彈性改造成課堂抽籤、隨機點名或分組獎勵的氣氛炒熱教具。',
+        tags: ['HTML5', 'Web Audio', '課堂抽獎'],
+        url: '',
+        icon: '🎰',
+        isNew: false,
+        enabled: true,
+        order: 11
+      },
+      {
+        id: 'proj-12',
+        title: 'PDF 萬用工具箱',
+        category: 'AI 工具',
+        status: 'online',
+        summary: '純瀏覽器本地端處理，支援分割、合併、轉圖、壓縮與浮水印。',
+        description: '檔案不上傳外部伺服器，兼顧校務公文隱私與行政效率，開啟瀏覽器即可完成日常 PDF 編輯需求。',
+        tags: ['PDF-lib', '純前端安全處理'],
+        url: '',
+        icon: '📄',
+        isNew: false,
+        enabled: true,
+        order: 12
+      },
+      {
+        id: 'proj-13',
+        title: '台灣國語 TTS 語音合成工具',
+        category: 'AI 工具',
+        status: 'dev',
+        summary: '串接 Gemini 2.5 Flash TTS 的自然台灣口音語音生成網頁。',
+        description: '專為教學簡報配音、聽力測驗與校園廣播設計，可調整語氣並快速下載音檔。',
+        tags: ['Gemini API', 'TTS', '語音合成'],
+        url: '',
+        icon: '🎙️',
+        isNew: false,
+        enabled: true,
+        order: 13
+      }
+    ];
+
+    /**
+     * 內建備援研習足跡資料（對應 Code.gs 的 Workshops 預設 4 筆）
+     */
+    const DEFAULT_WORKSHOPS = [
+      {
+        id: 'ws-01',
+        date: '2026-10-21',
+        title: '數位教學平台應用',
+        location: '高雄市明德國小',
+        category: '數位教學',
+        role: '主講講師',
+        summary: '分享因材網、LoiLoNote 與數位工具融入國小課堂的實務策略與操作演練。',
+        slidesUrl: '',
+        enabled: true,
+        pinned: true
+      },
+      {
+        id: 'ws-02',
+        date: '2026-03',
+        title: '手把手陪伴計畫－數位教學入校輔導',
+        location: '高雄市新興國小等夥伴學校',
+        category: '手把手陪伴',
+        role: '領航教師',
+        summary: '擔任高雄市教育局數位學習推動辦公室專家教師，入校陪伴教師規劃數位融入課程。',
+        slidesUrl: '',
+        enabled: true,
+        pinned: false
+      },
+      {
+        id: 'ws-03',
+        date: '2025-12',
+        title: '從取代到共創～教師如何運用 AI 協作提升教學能力',
+        location: '教師專業成長工作坊',
+        category: '生成式AI',
+        role: '主講講師',
+        summary: '強調教師專業判斷與學生學習歷程，示範以生成式 AI 輔助備課、出題與行政減量。',
+        slidesUrl: '',
+        enabled: true,
+        pinned: true
+      },
+      {
+        id: 'ws-04',
+        date: '2025-12',
+        title: 'B5-1 生成式 AI 與教育應用工作坊',
+        location: '教育部數位學習推動研習',
+        category: '生成式AI',
+        role: '認證講師',
+        summary: '帶領教師實作教學提示詞設計與課堂互動教材產出，建立安全且具實效的 AI 應用觀念。',
+        slidesUrl: '',
+        enabled: true,
+        pinned: false
+      }
+    ];
+
+    // 專案分類與狀態視覺對照表
+    const PROJECT_CATEGORIES = ['全部', '互動教學', '校務行政', '遊戲化學習', 'AI 工具'];
+    const PROJECT_CAT_META = {
+      '互動教學': { badge: 'bg-sky text-white', iconBg: 'bg-sky/20' },
+      '校務行政': { badge: 'bg-mint text-navy', iconBg: 'bg-mint/25' },
+      '遊戲化學習': { badge: 'bg-sakura text-white', iconBg: 'bg-sakura/20' },
+      'AI 工具': { badge: 'bg-sunshine text-navy', iconBg: 'bg-sunshine/35' }
+    };
+    const STATUS_META = {
+      online: { label: '🟢 線上體驗', cls: 'bg-emerald-100 text-emerald-900 border-emerald-700/40' },
+      internal: { label: '🏫 校內專用', cls: 'bg-sky/20 text-navy border-sky/60' },
+      school: { label: '🏫 校內專用', cls: 'bg-sky/20 text-navy border-sky/60' },
+      dev: { label: '🛠️ 開發中', cls: 'bg-amber-100 text-amber-900 border-amber-700/40' }
+    };
+
+    // 研習分類色彩對照表（未知分類會自動循環配對）
+    const WORKSHOP_CAT_COLORS = {
+      '生成式AI': 'bg-sakura text-white',
+      '數位教學': 'bg-sky text-white',
+      '手把手陪伴': 'bg-mint text-navy',
+      '校務分享': 'bg-sunshine text-navy'
+    };
+    const WORKSHOP_FALLBACK_PALETTE = [
+      'bg-coral text-white',
+      'bg-sky text-white',
+      'bg-mint text-navy',
+      'bg-sunshine text-navy'
+    ];
+
+    // 應用狀態
+    let projectsList = [...DEFAULT_PROJECTS];
+    let workshopsList = [...DEFAULT_WORKSHOPS];
+    let activeProjectCategory = '全部';
+    let projectSearchQuery = '';
+    let onlineOnly = false;
+    let activeWorkshopCategory = '全部';
+    let workshopsExpanded = false;
+    let toastTimer = null;
+
+    // DOM 元素參考
+    const filterButtonsEl = document.getElementById('filter-buttons');
+    const projectsGridEl = document.getElementById('projects-grid');
+    const projectsSkeletonEl = document.getElementById('projects-skeleton');
+    const emptyStateEl = document.getElementById('empty-state');
+    const searchInputEl = document.getElementById('project-search');
+    const clearSearchBtn = document.getElementById('clear-search-btn');
+    const onlineOnlyToggle = document.getElementById('online-only-toggle');
+    const toggleTrackEl = document.getElementById('toggle-track');
+    const toggleThumbEl = document.getElementById('toggle-thumb');
+
+    const workshopFilterButtonsEl = document.getElementById('workshop-filter-buttons');
+    const workshopsGridEl = document.getElementById('workshops-grid');
+    const workshopsSkeletonEl = document.getElementById('workshops-skeleton');
+    const workshopsEmptyEl = document.getElementById('workshops-empty');
+    const workshopsTotalBadgeEl = document.getElementById('workshops-total-badge');
+    const workshopsToggleWrapEl = document.getElementById('workshops-toggle-wrap');
+    const workshopsToggleBtnEl = document.getElementById('workshops-toggle-btn');
+    const workshopsToggleLabelEl = document.getElementById('workshops-toggle-label');
+
+    const projectModalEl = document.getElementById('project-modal');
+    const projectModalContentEl = document.getElementById('project-modal-content');
+    const cardModalEl = document.getElementById('card-modal');
+    const changelogModalEl = document.getElementById('changelog-modal');
+    const toastEl = document.getElementById('toast');
+    const toastMessageEl = document.getElementById('toast-message');
+
+    // 拍立得照片防破圖備援
+    function handlePortraitFallback(imgEl) {
+      imgEl.classList.add('hidden');
+      const fallbackEl = document.getElementById('hero-portrait-fallback');
+      if (fallbackEl) fallbackEl.classList.remove('hidden');
+    }
+
+    // 取得研習分類徽章樣式
+    function getWorkshopCatClass(category, idx = 0) {
+      return WORKSHOP_CAT_COLORS[category] || WORKSHOP_FALLBACK_PALETTE[idx % WORKSHOP_FALLBACK_PALETTE.length];
+    }
+
+    // 更新所有同步狀態徽章（作品集 + 研習足跡共用）
+    function updateSyncBadges(mode, updatedAt = '') {
+      document.querySelectorAll('[data-sync-badge]').forEach((badge) => {
+        if (mode === 'gas') {
+          badge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-900 font-bold text-xs border-2 border-navy';
+          const timeSuffix = updatedAt ? `（${updatedAt}）` : '';
+          badge.innerHTML = `<span>☁️ Google 試算表即時同步${timeSuffix}</span>`;
+        } else {
+          badge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-100 text-navy font-bold text-xs border-2 border-navy';
+          badge.innerHTML = '<span>📦 內建備援資料</span>';
         }
-    </script>
+      });
+    }
+
+    // 正規化專案陣列
+    function normalizeProjects(rawList) {
+      return rawList
+        .map((item, idx) => {
+          const tagsSource = item.tags !== undefined ? item.tags : item.tech;
+          const tagsArr = Array.isArray(tagsSource)
+            ? tagsSource
+            : String(tagsSource || '').split(/[,，]/).map((s) => s.trim()).filter(Boolean);
+          const statusKey = String(item.status || (item.url ? 'online' : 'dev')).trim().toLowerCase();
+
+          return {
+            id: String(item.id || `proj-${idx + 1}`),
+            title: String(item.title || '未命名專案').trim(),
+            category: String(item.category || '互動教學').trim(),
+            status: STATUS_META[statusKey] ? statusKey : 'dev',
+            summary: String(item.summary || '').trim(),
+            description: String(item.description || item.summary || '').trim(),
+            tags: tagsArr,
+            url: String(item.url || '').trim(),
+            icon: String(item.icon || '✨').trim(),
+            isNew: item.isNew === true || String(item.isNew).toLowerCase() === 'true',
+            enabled: item.enabled === undefined ? true : (item.enabled === true || String(item.enabled).toLowerCase() === 'true'),
+            order: Number(item.order) || idx + 1
+          };
+        })
+        .filter((item) => item.enabled && item.title)
+        .sort((a, b) => a.order - b.order);
+    }
+
+    // 正規化研習陣列（pinned 置頂優先，其次依 date 由新到舊）
+    function normalizeWorkshops(rawList) {
+      return rawList
+        .map((item, idx) => ({
+          id: String(item.id || `ws-${idx + 1}`),
+          date: String(item.date || '').trim(),
+          title: String(item.title || '').trim(),
+          location: String(item.location || '').trim(),
+          category: String(item.category || '數位教學').trim(),
+          role: String(item.role || '主講講師').trim(),
+          summary: String(item.summary || '').trim(),
+          slidesUrl: String(item.slidesUrl || '').trim(),
+          enabled: item.enabled === undefined ? true : (item.enabled === true || String(item.enabled).toLowerCase() === 'true'),
+          pinned: item.pinned === true || String(item.pinned).toLowerCase() === 'true'
+        }))
+        .filter((item) => item.enabled && item.title)
+        .sort((a, b) => {
+          if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+          return b.date.localeCompare(a.date);
+        });
+    }
+
+    /**
+     * 共用 Google Sheets (GAS JSON) 單次請求載入
+     * 同時讀取 projects（相容 data）與 workshops
+     */
+    async function loadAllData(isManualRefresh = false) {
+      const apiUrl = (CONFIG.GAS_API_URL || '').trim();
+
+      if (!apiUrl) {
+        projectsList = normalizeProjects(DEFAULT_PROJECTS);
+        workshopsList = normalizeWorkshops(DEFAULT_WORKSHOPS);
+        updateSyncBadges('fallback');
+        renderAllSections();
+        if (isManualRefresh) showToast('目前使用內建備援資料（尚未設定 GAS_API_URL）');
+        return;
+      }
+
+      // 顯示骨架畫面
+      projectsGridEl.classList.add('hidden');
+      emptyStateEl.classList.add('hidden');
+      projectsSkeletonEl.classList.remove('hidden');
+
+      workshopsGridEl.classList.add('hidden');
+      workshopsEmptyEl.classList.add('hidden');
+      workshopsToggleWrapEl.classList.add('hidden');
+      workshopsSkeletonEl.classList.remove('hidden');
+
+      try {
+        const res = await fetch(apiUrl, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const json = await res.json();
+
+        const rawProjects = Array.isArray(json)
+          ? json
+          : (Array.isArray(json.projects) ? json.projects : (Array.isArray(json.data) ? json.data : null));
+        const rawWorkshops = Array.isArray(json.workshops) ? json.workshops : null;
+
+        projectsList = rawProjects && rawProjects.length > 0
+          ? normalizeProjects(rawProjects)
+          : normalizeProjects(DEFAULT_PROJECTS);
+
+        workshopsList = rawWorkshops && rawWorkshops.length > 0
+          ? normalizeWorkshops(rawWorkshops)
+          : normalizeWorkshops(DEFAULT_WORKSHOPS);
+
+        updateSyncBadges('gas', json.updatedAt || '');
+        if (isManualRefresh) showToast('已成功從 Google 試算表同步最新資料！');
+      } catch (err) {
+        console.warn('GAS API 同步失敗，自動切換為內建備援資料：', err);
+        projectsList = normalizeProjects(DEFAULT_PROJECTS);
+        workshopsList = normalizeWorkshops(DEFAULT_WORKSHOPS);
+        updateSyncBadges('fallback');
+        showToast('試算表連線異常，已自動切換為內建備援資料');
+      } finally {
+        projectsSkeletonEl.classList.add('hidden');
+        projectsGridEl.classList.remove('hidden');
+        workshopsSkeletonEl.classList.add('hidden');
+        workshopsGridEl.classList.remove('hidden');
+        renderAllSections();
+      }
+    }
+
+    function renderAllSections() {
+      renderProjectFilterButtons();
+      renderProjects();
+      renderWorkshopFilterButtons();
+      renderWorkshops();
+    }
+
+    // ==================== 專案作品集渲染 ====================
+    function renderProjectFilterButtons() {
+      filterButtonsEl.innerHTML = PROJECT_CATEGORIES.map((cat) => {
+        const count = cat === '全部'
+          ? projectsList.length
+          : projectsList.filter((p) => p.category === cat).length;
+        const isActive = activeProjectCategory === cat;
+        const activeClasses = isActive
+          ? 'bg-navy text-white shadow-[2px_2px_0px_#FACC15]'
+          : 'bg-cream text-navy hover:bg-sunshine/45';
+
+        return `
+          <button
+            type="button"
+            data-proj-cat="${cat}"
+            class="proj-filter-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border-2 border-navy font-bold text-xs sm:text-sm transition-all cursor-pointer ${activeClasses}"
+          >
+            <span>${cat}</span>
+            <span class="px-1.5 py-0.5 rounded-full text-[11px] font-display ${isActive ? 'bg-sunshine text-navy' : 'bg-white text-navy border border-navy'}">${count}</span>
+          </button>
+        `;
+      }).join('');
+
+      filterButtonsEl.querySelectorAll('.proj-filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeProjectCategory = btn.dataset.projCat;
+          renderProjectFilterButtons();
+          renderProjects();
+        });
+      });
+    }
+
+    function renderProjects() {
+      const keyword = projectSearchQuery.trim().toLowerCase();
+      const filtered = projectsList.filter((project) => {
+        const matchCategory = activeProjectCategory === '全部' || project.category === activeProjectCategory;
+        const matchOnline = !onlineOnly || project.status === 'online';
+        const matchKeyword =
+          !keyword ||
+          project.title.toLowerCase().includes(keyword) ||
+          project.summary.toLowerCase().includes(keyword) ||
+          project.description.toLowerCase().includes(keyword) ||
+          project.category.toLowerCase().includes(keyword) ||
+          project.tags.some((t) => t.toLowerCase().includes(keyword));
+        return matchCategory && matchOnline && matchKeyword;
+      });
+
+      if (filtered.length === 0) {
+        projectsGridEl.innerHTML = '';
+        emptyStateEl.classList.remove('hidden');
+        return;
+      }
+
+      emptyStateEl.classList.add('hidden');
+      projectsGridEl.innerHTML = filtered.map((project) => {
+        const catMeta = PROJECT_CAT_META[project.category] || PROJECT_CAT_META['互動教學'];
+        const stMeta = STATUS_META[project.status] || STATUS_META.dev;
+
+        return `
+          <article
+            data-project-id="${project.id}"
+            class="project-card relative playful-card playful-card-hover rounded-3xl p-5 sm:p-6 flex flex-col justify-between gap-4 cursor-pointer bg-white"
+          >
+            ${project.isNew ? `
+              <span class="absolute -top-3 -right-2 px-2.5 py-0.5 rounded-full bg-sunshine text-navy font-display font-black text-xs border-2 border-navy shadow-[2px_2px_0px_#1E293B] rotate-6">
+                NEW
+              </span>
+            ` : ''}
+
+            <div class="space-y-3.5">
+              <div class="flex items-start justify-between gap-2">
+                <div class="w-12 h-12 shrink-0 rounded-2xl ${catMeta.iconBg} border-2 border-navy shadow-[2px_2px_0px_#1E293B] flex items-center justify-center text-2xl">
+                  <span>${project.icon}</span>
+                </div>
+                <div class="flex flex-wrap justify-end gap-1.5">
+                  <span class="px-2.5 py-0.5 rounded-full border text-[11px] font-bold ${stMeta.cls}">${stMeta.label}</span>
+                  <span class="px-2.5 py-0.5 rounded-full ${catMeta.badge} border-2 border-navy text-[11px] font-bold">${project.category}</span>
+                </div>
+              </div>
+
+              <div class="space-y-1.5">
+                <h3 class="font-display font-bold text-xl text-navy leading-snug">${project.title}</h3>
+                <p class="text-sm text-slate-600 leading-relaxed line-clamp-3">${project.summary}</p>
+              </div>
+            </div>
+
+            <div class="space-y-3 pt-2.5 border-t-2 border-dashed border-slate-200">
+              <div class="flex flex-wrap gap-1.5">
+                ${project.tags.map((t) => `<span class="px-2 py-0.5 rounded-lg bg-cream border border-navy text-xs font-bold text-slate-700">${t}</span>`).join('')}
+              </div>
+
+              <div class="flex items-center justify-between text-sm font-bold text-sky">
+                <span class="inline-flex items-center gap-1">
+                  <span>查看詳情與 QR Code</span>
+                  <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </span>
+                <i data-lucide="qr-code" class="w-4 h-4 text-slate-400"></i>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+
+      projectsGridEl.querySelectorAll('.project-card').forEach((card) => {
+        card.addEventListener('click', () => openProjectModal(card.dataset.projectId));
+      });
+    }
+
+    // ==================== 研習與演講足跡動態渲染 (v1.3.0) ====================
+    function renderWorkshopFilterButtons() {
+      // 動態收集所有不重複的 category
+      const uniqueCats = [];
+      workshopsList.forEach((ws) => {
+        if (ws.category && !uniqueCats.includes(ws.category)) {
+          uniqueCats.push(ws.category);
+        }
+      });
+      const allCats = ['全部', ...uniqueCats];
+
+      // 若目前選取的分類在新資料中不存在，自動切回「全部」
+      if (!allCats.includes(activeWorkshopCategory)) {
+        activeWorkshopCategory = '全部';
+      }
+
+      workshopsTotalBadgeEl.textContent = `共 ${workshopsList.length} 場紀錄`;
+
+      workshopFilterButtonsEl.innerHTML = allCats.map((cat) => {
+        const count = cat === '全部'
+          ? workshopsList.length
+          : workshopsList.filter((w) => w.category === cat).length;
+        const isActive = activeWorkshopCategory === cat;
+        const activeClasses = isActive
+          ? 'bg-navy text-white shadow-[2px_2px_0px_#FACC15]'
+          : 'bg-cream text-navy hover:bg-sunshine/45';
+
+        return `
+          <button
+            type="button"
+            data-ws-cat="${cat}"
+            class="ws-filter-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border-2 border-navy font-bold text-xs sm:text-sm transition-all cursor-pointer ${activeClasses}"
+          >
+            <span>${cat}</span>
+            <span class="px-1.5 py-0.5 rounded-full text-[11px] font-display ${isActive ? 'bg-sunshine text-navy' : 'bg-white text-navy border border-navy'}">${count}</span>
+          </button>
+        `;
+      }).join('');
+
+      workshopFilterButtonsEl.querySelectorAll('.ws-filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeWorkshopCategory = btn.dataset.wsCat;
+          workshopsExpanded = false; // 切換分類時重設為收合狀態
+          renderWorkshopFilterButtons();
+          renderWorkshops();
+        });
+      });
+    }
+
+    function renderWorkshops() {
+      const filtered = activeWorkshopCategory === '全部'
+        ? workshopsList
+        : workshopsList.filter((w) => w.category === activeWorkshopCategory);
+
+      if (filtered.length === 0) {
+        workshopsGridEl.innerHTML = '';
+        workshopsEmptyEl.classList.remove('hidden');
+        workshopsToggleWrapEl.classList.add('hidden');
+        return;
+      }
+
+      workshopsEmptyEl.classList.add('hidden');
+
+      const limit = CONFIG.WORKSHOPS_INITIAL_VISIBLE || 6;
+      const hasMore = filtered.length > limit;
+      const visibleItems = workshopsExpanded ? filtered : filtered.slice(0, limit);
+
+      workshopsGridEl.innerHTML = visibleItems.map((ws, idx) => {
+        const catClass = getWorkshopCatClass(ws.category, idx);
+        const hasSlides = Boolean(ws.slidesUrl && ws.slidesUrl.trim() !== '');
+
+        return `
+          <article class="relative playful-card playful-card-hover rounded-3xl p-5 sm:p-6 bg-white flex flex-col justify-between gap-4">
+            ${ws.pinned ? `
+              <span class="absolute -top-3 -right-2 px-2.5 py-0.5 rounded-full bg-sunshine text-navy font-display font-black text-xs border-2 border-navy shadow-[2px_2px_0px_#1E293B] rotate-3">
+                ⭐ 精選
+              </span>
+            ` : ''}
+
+            <div class="space-y-3">
+              <!-- 日期、分類與角色徽章 -->
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-ivory border-2 border-navy font-display font-bold text-xs text-navy">
+                  <i data-lucide="calendar" class="w-3.5 h-3.5 text-coral"></i>
+                  <span>${ws.date || '近期'}</span>
+                </span>
+                <span class="px-2.5 py-0.5 rounded-full border-2 border-navy text-xs font-bold ${catClass}">
+                  ${ws.category}
+                </span>
+                ${ws.role ? `
+                  <span class="px-2.5 py-0.5 rounded-full bg-cream border border-navy text-xs font-bold text-slate-700">
+                    ${ws.role}
+                  </span>
+                ` : ''}
+              </div>
+
+              <!-- 主題名稱與地點 -->
+              <div class="space-y-1">
+                <h3 class="font-display font-bold text-lg sm:text-xl text-navy leading-snug">
+                  ${ws.title}
+                </h3>
+                ${ws.location ? `
+                  <p class="text-xs sm:text-sm font-bold text-sky flex items-center gap-1.5">
+                    <i data-lucide="map-pin" class="w-3.5 h-3.5 shrink-0"></i>
+                    <span>${ws.location}</span>
+                  </p>
+                ` : ''}
+              </div>
+
+              <!-- 摘要 -->
+              ${ws.summary ? `
+                <p class="text-sm text-slate-600 leading-relaxed">
+                  ${ws.summary}
+                </p>
+              ` : ''}
+            </div>
+
+            <!-- 條件式顯示簡報／資源按鈕 -->
+            ${hasSlides ? `
+              <div class="pt-3 border-t-2 border-dashed border-slate-200">
+                <a
+                  href="${ws.slidesUrl}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-sky text-white font-bold text-xs sm:text-sm playful-btn"
+                >
+                  <i data-lucide="external-link" class="w-4 h-4"></i>
+                  <span>查看簡報／資源</span>
+                </a>
+              </div>
+            ` : ''}
+          </article>
+        `;
+      }).join('');
+
+      // 自動收合／展開控制
+      if (hasMore) {
+        workshopsToggleWrapEl.classList.remove('hidden');
+        const hiddenCount = filtered.length - limit;
+        if (workshopsExpanded) {
+          workshopsToggleLabelEl.textContent = '收合部分紀錄';
+          workshopsToggleBtnEl.querySelector('i')?.setAttribute('data-lucide', 'chevron-up');
+        } else {
+          workshopsToggleLabelEl.textContent = `展開更多研習足跡（還有 ${hiddenCount} 場）`;
+          workshopsToggleBtnEl.querySelector('i')?.setAttribute('data-lucide', 'chevron-down');
+        }
+      } else {
+        workshopsToggleWrapEl.classList.add('hidden');
+      }
+
+      lucide.createIcons();
+    }
+
+    // ==================== 專案詳情與 QR Code 彈窗 ====================
+    function openProjectModal(projectId) {
+      const project = projectsList.find((p) => String(p.id) === String(projectId));
+      if (!project) return;
+
+      const catMeta = PROJECT_CAT_META[project.category] || PROJECT_CAT_META['互動教學'];
+      const stMeta = STATUS_META[project.status] || STATUS_META.dev;
+      const hasUrl = Boolean(project.url && project.url.trim() !== '');
+
+      projectModalContentEl.innerHTML = `
+        <div class="flex items-center gap-3 pr-8">
+          <div class="w-12 h-12 shrink-0 rounded-2xl ${catMeta.iconBg} border-2 border-navy shadow-[2px_2px_0px_#1E293B] flex items-center justify-center text-2xl">
+            <span>${project.icon}</span>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-1.5 mb-1">
+              <span class="px-2.5 py-0.5 rounded-full ${catMeta.badge} border-2 border-navy text-xs font-bold">${project.category}</span>
+              <span class="px-2.5 py-0.5 rounded-full border text-xs font-bold ${stMeta.cls}">${stMeta.label}</span>
+              ${project.isNew ? '<span class="px-2 py-0.5 rounded-full bg-sunshine text-navy border-2 border-navy font-display font-bold text-xs">NEW</span>' : ''}
+            </div>
+            <h3 id="modal-title" class="font-display font-black text-2xl text-navy leading-tight">${project.title}</h3>
+          </div>
+        </div>
+
+        <div class="space-y-2 bg-white p-4 rounded-2xl border-2 border-navy">
+          <p class="text-slate-800 font-bold text-base">${project.summary}</p>
+          ${project.description && project.description !== project.summary ? `
+            <p class="text-slate-600 leading-relaxed text-sm sm:text-base pt-2 border-t border-dashed border-slate-200">${project.description}</p>
+          ` : ''}
+        </div>
+
+        <div class="space-y-2">
+          <h4 class="font-display font-bold text-sm text-slate-500">使用技術與標籤</h4>
+          <div class="flex flex-wrap gap-2">
+            ${project.tags.map((t) => `<span class="px-3 py-1 rounded-xl bg-sunshine/45 border-2 border-navy text-xs font-bold text-navy">${t}</span>`).join('')}
+          </div>
+        </div>
+
+        <div class="pt-4 border-t-2 border-dashed border-slate-300">
+          ${hasUrl ? `
+            <div class="p-4 rounded-2xl bg-white border-2 border-navy flex flex-col sm:flex-row items-center gap-5">
+              <div class="shrink-0 text-center">
+                <div id="project-qr-container" class="qr-box p-2 rounded-xl bg-ivory border-2 border-navy"></div>
+                <p class="text-[11px] font-bold text-slate-500 mt-1.5">掃描體驗專案</p>
+              </div>
+              <div class="flex-1 space-y-3 text-center sm:text-left">
+                <p class="text-sm font-bold text-navy">研習現場可直接掃描左側 QR Code，或點擊下方按鈕開啟與分享：</p>
+                <div class="flex flex-wrap justify-center sm:justify-start gap-2.5">
+                  <a
+                    href="${project.url}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-sky text-white font-bold text-sm playful-btn"
+                  >
+                    <i data-lucide="external-link" class="w-4 h-4"></i>
+                    <span>開啟專案網頁</span>
+                  </a>
+                  <button
+                    type="button"
+                    id="copy-project-url-btn"
+                    class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-sunshine text-navy font-bold text-sm playful-btn cursor-pointer"
+                  >
+                    <i data-lucide="copy" class="w-4 h-4"></i>
+                    <span>複製專案連結</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          ` : `
+            <div class="p-4 rounded-2xl bg-ivory border-2 border-navy flex flex-col sm:flex-row items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5 text-sm text-navy font-medium">
+                <i data-lucide="info" class="w-5 h-5 shrink-0 text-sakura"></i>
+                <span>此專案目前為 <strong>${stMeta.label}</strong>，尚未開放外部公開網址。</span>
+              </div>
+              <button
+                type="button"
+                id="copy-portfolio-fallback-btn"
+                class="shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white text-navy font-bold text-xs sm:text-sm playful-btn cursor-pointer"
+              >
+                <i data-lucide="share-2" class="w-4 h-4 text-sky"></i>
+                <span>複製作品集網址</span>
+              </button>
+            </div>
+          `}
+        </div>
+      `;
+
+      projectModalEl.classList.remove('hidden');
+      projectModalEl.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+      lucide.createIcons();
+
+      if (hasUrl) {
+        const qrEl = document.getElementById('project-qr-container');
+        if (qrEl && typeof QRCode !== 'undefined') {
+          qrEl.innerHTML = '';
+          new QRCode(qrEl, {
+            text: project.url,
+            width: 112,
+            height: 112,
+            colorDark: '#1E293B',
+            colorLight: '#FFFFFF',
+            correctLevel: QRCode.CorrectLevel.M
+          });
+        }
+        document.getElementById('copy-project-url-btn')?.addEventListener('click', () => {
+          copyToClipboard(project.url, '已複製專案連結！');
+        });
+      } else {
+        document.getElementById('copy-portfolio-fallback-btn')?.addEventListener('click', () => {
+          copyToClipboard(window.location.href, '已複製作品集網址！');
+        });
+      }
+    }
+
+    // 開啟數位名片 QR Code 彈窗
+    function openCardModal() {
+      const qrContainer = document.getElementById('business-card-qr');
+      if (qrContainer && typeof QRCode !== 'undefined') {
+        qrContainer.innerHTML = '';
+        new QRCode(qrContainer, {
+          text: window.location.href,
+          width: 176,
+          height: 176,
+          colorDark: '#1E293B',
+          colorLight: '#FFFFFF',
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      }
+      cardModalEl.classList.remove('hidden');
+      cardModalEl.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+      lucide.createIcons();
+    }
+
+    // 關閉所有彈窗
+    function closeAllModals() {
+      [projectModalEl, cardModalEl, changelogModalEl].forEach((m) => {
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      });
+      document.body.style.overflow = '';
+    }
+
+    // Toast 提示
+    function showToast(message) {
+      toastMessageEl.textContent = message;
+      toastEl.classList.remove('hidden');
+      toastEl.classList.add('flex');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.add('hidden');
+        toastEl.classList.remove('flex');
+      }, 2600);
+    }
+
+    // 剪貼簿複製（相容 iFrame 環境）
+    function copyToClipboard(text, successMsg) {
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      temp.setAttribute('readonly', '');
+      temp.style.position = 'absolute';
+      temp.style.left = '-9999px';
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg || '已複製到剪貼簿！');
+      } catch (e) {
+        showToast('複製失敗，請手動選取複製');
+      }
+      document.body.removeChild(temp);
+    }
+
+    // ==================== 初始化事件綁定 ====================
+    document.addEventListener('DOMContentLoaded', () => {
+      // 套用版本號與更新時間
+      document.querySelectorAll('[data-version-text]').forEach((el) => { el.textContent = CONFIG.VERSION; });
+      document.querySelectorAll('[data-updated-text]').forEach((el) => { el.textContent = CONFIG.UPDATED_AT; });
+
+      lucide.createIcons();
+      loadAllData(false);
+
+      // 拍立得 3D 翻轉
+      const polaroidCard = document.getElementById('polaroid-flip-card');
+      if (polaroidCard) {
+        const toggleFlip = () => polaroidCard.classList.toggle('is-flipped');
+        polaroidCard.addEventListener('click', toggleFlip);
+        polaroidCard.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            toggleFlip();
+          }
+        });
+      }
+
+      // 只看可線上體驗開關
+      onlineOnlyToggle.addEventListener('change', (e) => {
+        onlineOnly = e.target.checked;
+        if (onlineOnly) {
+          toggleTrackEl.classList.remove('bg-slate-200');
+          toggleTrackEl.classList.add('bg-mint');
+          toggleThumbEl.style.transform = 'translateX(24px)';
+        } else {
+          toggleTrackEl.classList.add('bg-slate-200');
+          toggleTrackEl.classList.remove('bg-mint');
+          toggleThumbEl.style.transform = 'translateX(0px)';
+        }
+        renderProjects();
+      });
+
+      // 專案搜尋與清除
+      searchInputEl.addEventListener('input', (e) => {
+        projectSearchQuery = e.target.value;
+        clearSearchBtn.classList.toggle('hidden', !projectSearchQuery);
+        renderProjects();
+      });
+
+      clearSearchBtn.addEventListener('click', () => {
+        projectSearchQuery = '';
+        searchInputEl.value = '';
+        clearSearchBtn.classList.add('hidden');
+        renderProjects();
+      });
+
+      document.getElementById('reset-filters-btn').addEventListener('click', () => {
+        activeProjectCategory = '全部';
+        projectSearchQuery = '';
+        onlineOnly = false;
+        searchInputEl.value = '';
+        onlineOnlyToggle.checked = false;
+        toggleTrackEl.classList.add('bg-slate-200');
+        toggleTrackEl.classList.remove('bg-mint');
+        toggleThumbEl.style.transform = 'translateX(0px)';
+        clearSearchBtn.classList.add('hidden');
+        renderProjectFilterButtons();
+        renderProjects();
+      });
+
+      // 研習展開／收合按鈕
+      workshopsToggleBtnEl.addEventListener('click', () => {
+        workshopsExpanded = !workshopsExpanded;
+        renderWorkshops();
+      });
+
+      // 重新同步按鈕（作品集與研習足跡共用）
+      document.querySelectorAll('[data-refresh-all]').forEach((btn) => {
+        btn.addEventListener('click', () => loadAllData(true));
+      });
+
+      // 數位名片與更新紀錄彈窗
+      document.querySelectorAll('[data-open-card]').forEach((btn) => {
+        btn.addEventListener('click', openCardModal);
+      });
+      document.querySelectorAll('[data-open-changelog]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          changelogModalEl.classList.remove('hidden');
+          changelogModalEl.classList.add('flex');
+          document.body.style.overflow = 'hidden';
+          lucide.createIcons();
+        });
+      });
+
+      document.getElementById('close-project-modal-btn').addEventListener('click', closeAllModals);
+      document.getElementById('close-card-modal-btn').addEventListener('click', closeAllModals);
+      document.getElementById('close-changelog-btn').addEventListener('click', closeAllModals);
+      [projectModalEl, cardModalEl, changelogModalEl].forEach((modal) => {
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) closeAllModals();
+        });
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeAllModals();
+      });
+
+      // 複製 Email 與網站連結
+      document.querySelectorAll('[data-copy-email]').forEach((btn) => {
+        btn.addEventListener('click', () => copyToClipboard('wu.yuanfeng@gmail.com', '已複製信箱：wu.yuanfeng@gmail.com'));
+      });
+      document.getElementById('copy-site-url-btn').addEventListener('click', () => {
+        copyToClipboard(window.location.href, '已複製個人網站連結！');
+      });
+
+      // 手機版選單
+      const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+      const mobileMenu = document.getElementById('mobile-menu');
+      mobileMenuBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+      document.querySelectorAll('.mobile-nav-link').forEach((link) => {
+        link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+      });
+    });
+  </script>
 </body>
 </html>
