@@ -1,0 +1,2820 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>歡樂幾何拼接 02｜Switch Sports 清爽教育版</title>
+    <!-- 載入圓潤幾何英數字體與繁體中文字體（若離線或封鎖將自動無縫退回系統內建字體） -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        /* =========================================================
+           Switch Sports 清爽教育版設計系統 (80% 潔白冰灰 + 20% 運動亮點)
+           ========================================================= */
+        :root {
+            --sp-bg: #F2F6FA;
+            --sp-navy: #182235;
+            --sp-blue: #00B4F0;
+            --sp-blue-dark: #0284C7;
+            --sp-lime: #22C55E;
+            --sp-yellow: #FACC15;
+            --sp-coral: #FF4757;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: var(--sp-bg);
+            color: var(--sp-navy);
+            font-family: "Outfit", "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        .font-sport {
+            font-family: "Outfit", "Fredoka", "Noto Sans TC", sans-serif;
+        }
+
+        .font-score {
+            font-family: "Fredoka", "Outfit", "Noto Sans TC", ui-monospace, monospace;
+            font-variant-numeric: tabular-nums;
+        }
+
+        #canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+        }
+
+        /* 頂部 Switch Sports 活力微條紋飾線 */
+        .sport-top-stripe {
+            height: 4px;
+            background: linear-gradient(90deg, #00B4F0 0%, #00B4F0 35%, #84CC16 35%, #84CC16 68%, #FACC15 68%, #FACC15 86%, #FF4757 86%, #FF4757 100%);
+        }
+
+        /* 膠囊立體手感按鈕（輕量按壓回彈） */
+        .btn-tactile {
+            transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease, background-color 0.15s ease;
+            box-shadow: 0 2.5px 0 rgba(24, 34, 53, 0.12);
+        }
+        .btn-tactile:active:not(:disabled) {
+            transform: translateY(2px) scale(0.98);
+            box-shadow: 0 0.5px 0 rgba(24, 34, 53, 0.12);
+        }
+
+        .btn-tactile-blue {
+            background-color: #00B4F0;
+            color: #ffffff;
+            box-shadow: 0 3px 0 #0284C7;
+        }
+        .btn-tactile-blue:hover {
+            background-color: #0AC0FC;
+        }
+        .btn-tactile-blue:active {
+            transform: translateY(2px) scale(0.97);
+            box-shadow: 0 1px 0 #0284C7;
+        }
+
+        .btn-tactile-green {
+            background-color: #22C55E;
+            color: #ffffff;
+            box-shadow: 0 3px 0 #15803D;
+        }
+        .btn-tactile-green:hover {
+            background-color: #2AD168;
+        }
+        .btn-tactile-green:active {
+            transform: translateY(2px) scale(0.97);
+            box-shadow: 0 1px 0 #15803D;
+        }
+
+        /* 左側懸浮工具按鈕啟用態 */
+        .tool-btn {
+            transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+        }
+        .tool-btn:active {
+            transform: scale(0.92);
+        }
+        .tool-btn.active {
+            background-color: #00B4F0;
+            color: #ffffff;
+            box-shadow: 0 3px 0 #0284C7, 0 6px 14px rgba(0, 180, 240, 0.35);
+        }
+
+        /* 圓潤自訂滑桿 */
+        input[type="range"].sport-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 8px;
+            border-radius: 9999px;
+            background: #E2EAF2;
+            outline: none;
+        }
+        input[type="range"].sport-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 9999px;
+            background: #00B4F0;
+            border: 3px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(24, 34, 53, 0.25);
+            cursor: pointer;
+            transition: transform 0.12s ease;
+        }
+        input[type="range"].sport-slider::-webkit-slider-thumb:active {
+            transform: scale(1.15);
+        }
+
+        /* 彈出選單與 Toast 微彈動畫 */
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.94) translateY(-4px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .animate-pop {
+            animation: popIn 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* 記分板細微斜紋質感 */
+        .scoreboard-surface {
+            background-color: #182235;
+            background-image: repeating-linear-gradient(
+                -45deg,
+                rgba(255, 255, 255, 0.025) 0px,
+                rgba(255, 255, 255, 0.025) 8px,
+                transparent 8px,
+                transparent 16px
+            );
+        }
+
+        .drawer-transition {
+            transition: all 0.25s ease;
+        }
+
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background-color: #CBD5E1;
+            border-radius: 9999px;
+        }
+
+        /* 快速色塊選取環 */
+        .color-swatch.selected-swatch {
+            box-shadow: 0 0 0 2px #ffffff, 0 0 0 4.5px #182235;
+            transform: scale(1.08);
+        }
+    </style>
+</head>
+<body class="flex flex-col select-none">
+
+    <!-- 頂部運動場館微飾條 -->
+    <div class="sport-top-stripe shrink-0 z-40"></div>
+
+    <!-- ▌ 頂部導覽列 (Spocco Clean Header) -->
+    <header class="min-h-[56px] bg-white border-b border-slate-200/90 px-3 py-1.5 flex items-center justify-between gap-2 z-30 shrink-0 shadow-[0_2px_10px_rgba(24,34,53,0.04)]">
+        <!-- 左側運動徽章標題 -->
+        <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-2xl bg-[#00B4F0] text-white flex items-center justify-center shadow-[0_3px_0_#0284C7] shrink-0 -rotate-3">
+                <i class="fa-solid fa-shapes text-base"></i>
+            </div>
+            <div class="flex items-center gap-2 min-w-0">
+                <span class="font-sport font-extrabold text-sm sm:text-base tracking-tight text-[#182235] truncate">歡樂幾何拼接</span>
+                <span class="hidden md:inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#EEF5FC] text-[#0284C7] border border-[#CFE7FA] shrink-0">
+                    六年級・圓與扇形
+                </span>
+            </div>
+        </div>
+
+        <!-- 右側膠囊功能開關區 -->
+        <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap justify-end">
+            <!-- 網格模式 -->
+            <select id="gridSelect" class="bg-[#F2F6FA] hover:bg-[#E7EFF7] border border-slate-200 rounded-full px-3 py-1.5 text-xs font-bold text-[#182235] focus:outline-none cursor-pointer">
+                <option value="line">方格網格</option>
+                <option value="dot">點陣網格</option>
+                <option value="none">無網格</option>
+            </select>
+
+            <!-- 比例尺（公分單位） -->
+            <select id="scaleSelect" class="bg-[#E8F7FE] hover:bg-[#D7F1FD] border border-[#B3E5FC] rounded-full px-3 py-1.5 text-xs font-bold text-[#0284C7] font-score focus:outline-none cursor-pointer" title="設定每 1 格代表幾公分">
+                <option value="1" selected>1格 = 1cm</option>
+                <option value="2">1格 = 2cm</option>
+                <option value="5">1格 = 5cm</option>
+            </select>
+
+            <!-- 畫布尺寸標籤開關 -->
+            <button id="labelToggleBtn" class="btn-tactile rounded-full px-3 py-1.5 text-xs font-bold flex items-center gap-1.5 cursor-pointer" title="在圖形上直接顯示半徑、邊長與圓心角">
+                <i class="fa-solid fa-tag text-[11px]"></i>
+                <span id="labelToggleText">標籤 ON</span>
+            </button>
+
+            <!-- 自動磁吸 -->
+            <button id="snapToggleBtn" class="btn-tactile rounded-full px-3 py-1.5 text-xs font-bold flex items-center gap-1.5 cursor-pointer" title="自動磁吸對齊網格與圓心">
+                <i class="fa-solid fa-magnet text-[11px]"></i>
+                <span id="snapLabel">磁吸 ON</span>
+            </button>
+
+            <!-- π 切換 -->
+            <button id="piToggleBtn" class="btn-tactile bg-[#182235] hover:bg-[#24324D] text-white rounded-full px-3 py-1.5 text-xs font-bold font-score cursor-pointer" title="切換 π 值或符號顯示">
+                π = 3.14
+            </button>
+
+            <!-- 輕量互動音效開關（課堂友善：預設靜音 OFF） -->
+            <button id="soundToggleBtn" class="btn-tactile rounded-full px-3 py-1.5 text-xs font-bold flex items-center gap-1.5 cursor-pointer" title="切換 Switch 風格清脆互動音效（預設靜音）">
+                <i id="soundIcon" class="fa-solid fa-volume-xmark text-[11px]"></i>
+                <span id="soundLabel" class="hidden md:inline">音效 OFF</span>
+            </button>
+
+            <!-- 圓面積推導動畫 -->
+            <button id="derivationBtn" class="btn-tactile bg-[#FACC15] hover:bg-[#FDE047] text-[#182235] rounded-full px-3 py-1.5 text-xs font-extrabold flex items-center gap-1.5 cursor-pointer" title="開啟圓面積切割拼接動畫">
+                <i class="fa-solid fa-wand-magic-sparkles text-[11px]"></i>
+                <span class="hidden sm:inline">圓面積推導</span>
+            </button>
+
+            <!-- 經典題型 -->
+            <div class="relative">
+                <button id="templateMenuBtn" class="btn-tactile-green rounded-full px-3.5 py-1.5 text-xs font-extrabold flex items-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-trophy text-[11px]"></i>
+                    <span class="hidden sm:inline">經典題型</span>
+                </button>
+                <div id="templateMenu" class="hidden animate-pop absolute right-0 mt-2.5 w-60 bg-white rounded-3xl shadow-[0_14px_32px_rgba(24,34,53,0.16)] border border-slate-200/90 p-2 z-50 text-xs space-y-1">
+                    <div class="px-3 py-1 text-[11px] font-extrabold text-slate-400 tracking-wide">六年級必考複合題型</div>
+                    <button data-template="leaf" class="template-item w-full text-left px-3 py-2.5 rounded-2xl hover:bg-[#EEF9FF] font-bold text-[#182235] flex items-center gap-2.5 transition">
+                        <span class="w-7 h-7 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-sm">🍃</span>
+                        <div>
+                            <div>葉片形陰影探究</div>
+                            <div class="text-[10px] font-medium text-slate-400">兩 90° 扇形交集亮顯</div>
+                        </div>
+                    </button>
+                    <button data-template="squareCircle" class="template-item w-full text-left px-3 py-2.5 rounded-2xl hover:bg-[#EEF9FF] font-bold text-[#182235] flex items-center gap-2.5 transition">
+                        <span class="w-7 h-7 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-sm">⭕</span>
+                        <div>
+                            <div>外方內圓與差集</div>
+                            <div class="text-[10px] font-medium text-slate-400">正方形挖空圓形陰影</div>
+                        </div>
+                    </button>
+                    <button data-template="track" class="template-item w-full text-left px-3 py-2.5 rounded-2xl hover:bg-[#EEF9FF] font-bold text-[#182235] flex items-center gap-2.5 transition">
+                        <span class="w-7 h-7 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center text-sm">🏃</span>
+                        <div>
+                            <div>操場跑道複合形</div>
+                            <div class="text-[10px] font-medium text-slate-400">長方形＋兩側 180° 半圓</div>
+                        </div>
+                    </button>
+                    <button data-template="taiji" class="template-item w-full text-left px-3 py-2.5 rounded-2xl hover:bg-[#EEF9FF] font-bold text-[#182235] flex items-center gap-2.5 transition">
+                        <span class="w-7 h-7 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center text-sm">☯️</span>
+                        <div>
+                            <div>雙半圓拼組演繹</div>
+                            <div class="text-[10px] font-medium text-slate-400">等積移補與旋轉拼接</div>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 分享與匯出 -->
+            <button id="shareUrlBtn" class="btn-tactile bg-white hover:bg-[#EEF9FF] text-[#182235] hover:text-[#0284C7] border border-slate-200 rounded-full px-2.5 py-1.5 text-xs font-bold flex items-center gap-1 cursor-pointer" title="複製題目分享連結">
+                <i class="fa-solid fa-share-nodes text-[11px]"></i>
+                <span class="hidden xl:inline">分享</span>
+            </button>
+            <button id="exportPngBtn" class="btn-tactile bg-white hover:bg-[#EEF9FF] text-[#182235] hover:text-[#0284C7] border border-slate-200 rounded-full px-2.5 py-1.5 text-xs font-bold flex items-center gap-1 cursor-pointer" title="匯出高清 PNG 圖片">
+                <i class="fa-solid fa-download text-[11px]"></i>
+                <span class="hidden xl:inline">匯出</span>
+            </button>
+
+            <!-- 復原 / 重做 -->
+            <div class="flex items-center bg-[#F2F6FA] rounded-full p-0.5 border border-slate-200/80">
+                <button id="undoBtn" disabled class="hover:bg-white disabled:opacity-35 disabled:pointer-events-none text-[#182235] w-7 h-7 rounded-full flex items-center justify-center transition" title="復原 (Ctrl+Z)">
+                    <i class="fa-solid fa-rotate-left text-xs"></i>
+                </button>
+                <button id="redoBtn" disabled class="hover:bg-white disabled:opacity-35 disabled:pointer-events-none text-[#182235] w-7 h-7 rounded-full flex items-center justify-center transition" title="重做 (Ctrl+Y)">
+                    <i class="fa-solid fa-rotate-right text-xs"></i>
+                </button>
+            </div>
+
+            <!-- 清空 -->
+            <button id="clearBtn" class="btn-tactile bg-[#FFF0F2] hover:bg-[#FFE0E4] text-[#FF4757] border border-[#FFC4CC] w-8 h-8 rounded-full flex items-center justify-center cursor-pointer" title="清空畫布">
+                <i class="fa-solid fa-trash-can text-xs"></i>
+            </button>
+
+            <!-- 開啟/收合右側記分板抽屜 -->
+            <button id="toggleDrawerBtn" class="btn-tactile bg-[#182235] hover:bg-[#273654] text-white rounded-full px-3 py-1.5 text-xs font-bold flex items-center gap-1.5 cursor-pointer" title="展開或收合右側記分板">
+                <i class="fa-solid fa-sliders text-[11px]"></i>
+                <span class="hidden sm:inline">記分板</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- ▌ 主體工作區 -->
+    <div class="flex-1 flex min-h-0 relative overflow-hidden bg-[#F2F6FA]">
+
+        <!-- 左側懸浮膠囊工具艙 (Floating Joy-Con Style Dock) -->
+        <aside class="w-[74px] py-3 pl-2.5 pr-1 flex flex-col items-center justify-start z-20 shrink-0">
+            <div class="bg-white/95 backdrop-blur-md border border-slate-200/90 rounded-[28px] p-1.5 shadow-[0_8px_24px_rgba(24,34,53,0.08)] flex flex-col items-center gap-2 relative">
+                <!-- 新增圖形大按鈕 -->
+                <div class="relative">
+                    <button id="addShapeMenuBtn" class="btn-tactile-blue w-12 h-12 rounded-2xl flex items-center justify-center text-lg cursor-pointer" title="新增幾何圖形">
+                        <i class="fa-solid fa-plus"></i>
+                    </button>
+
+                    <!-- 新增圖形彈出選單 -->
+                    <div id="shapePopover" class="hidden animate-pop absolute left-16 top-0 w-52 bg-white rounded-3xl shadow-[0_14px_32px_rgba(24,34,53,0.16)] border border-slate-200/90 p-2 z-50 space-y-1 text-xs">
+                        <div class="px-3 py-1 text-[11px] font-extrabold text-slate-400">新增幾何圖形</div>
+                        <button data-add="circle" class="add-shape-btn w-full text-left px-3 py-2.5 rounded-2xl hover:bg-[#EEF9FF] font-bold text-[#182235] flex items-center gap-2.5 transition">
+                            <span class="w-4 h-4 rounded-full bg-[#00B4F0] inline-block shadow-sm"></span> 圓形
+                        </button>
+                        <button data-add="sector90" class="add-shape-btn w-full text-left px-3 py-2.5 rounded-2xl hover:bg-[#EEF9FF] font-bold text-[#182235] flex items-center gap-2.5 transition">
+                            <span class="text-[#FF8A00] text-base leading-none font-bold">◔</span> 90° 四分之一圓
+                        </button>
+                        <button data-add="sector180" class="add-shape-btn w-full text-left px-3 py-2.5 rounded-2xl hover:bg-[#EEF9FF] font-bold text-[#182235] flex items-center gap-2.5 transition">
+                            <span class="text-[#22C55E] text-base leading-none font-bold">◗</span> 180° 半圓
+                        </button>
+                        <button data-add="sectorCustom" class="add-shape-btn w-full text-left px-3 py-2.5 rounded-2xl hover:bg-[#EEF9FF] font-bold text-[#182235] flex items-center gap-2.5 transition">
+                            <span class="text-[#8B5CF6] text-base leading-none">🍰</span> 自訂角度扇形
+                        </button>
+                        <button data-add="square" class="add-shape-btn w-full text-left px-3 py-2.5 rounded-2xl hover:bg-[#EEF9FF] font-bold text-[#182235] flex items-center gap-2.5 transition">
+                            <span class="w-4 h-4 rounded-md bg-[#FF4757] inline-block shadow-sm"></span> 正方形
+                        </button>
+                        <button data-add="rect" class="add-shape-btn w-full text-left px-3 py-2.5 rounded-2xl hover:bg-[#EEF9FF] font-bold text-[#182235] flex items-center gap-2.5 transition">
+                            <span class="w-5 h-3.5 rounded-md bg-[#22C55E] inline-block shadow-sm"></span> 長方形
+                        </button>
+                    </div>
+                </div>
+
+                <div class="w-8 h-[2px] rounded-full bg-slate-100 my-0.5"></div>
+
+                <!-- 互動工具組 (48×48px 平板觸控熱區) -->
+                <button id="toolSelect" class="tool-btn active w-12 h-12 rounded-2xl text-slate-500 hover:bg-[#F2F6FA] flex items-center justify-center text-base cursor-pointer" title="選取、移動與旋轉">
+                    <i class="fa-solid fa-arrow-pointer"></i>
+                </button>
+                <button id="toolPen" class="tool-btn w-12 h-12 rounded-2xl text-slate-500 hover:bg-[#F2F6FA] flex items-center justify-center text-base cursor-pointer" title="手繪畫筆">
+                    <i class="fa-solid fa-pen"></i>
+                </button>
+                <button id="toolText" class="tool-btn w-12 h-12 rounded-2xl text-slate-500 hover:bg-[#F2F6FA] flex items-center justify-center text-base cursor-pointer" title="文字標註">
+                    <i class="fa-solid fa-font"></i>
+                </button>
+                <button id="toolEraser" class="tool-btn w-12 h-12 rounded-2xl text-slate-500 hover:bg-[#F2F6FA] flex items-center justify-center text-base cursor-pointer" title="橡皮擦（可擦除筆跡與文字）">
+                    <i class="fa-solid fa-eraser"></i>
+                </button>
+
+                <!-- 畫筆/橡皮擦設定浮動卡片 -->
+                <div id="drawingOptions" class="hidden animate-pop absolute left-16 top-28 w-52 bg-white rounded-3xl shadow-[0_14px_32px_rgba(24,34,53,0.16)] border border-slate-200/90 p-3.5 z-50 space-y-3 text-xs">
+                    <div class="font-extrabold text-[#182235] flex items-center gap-1.5">
+                        <i class="fa-solid fa-paintbrush text-[#00B4F0]"></i> 畫筆與擦拭設定
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-slate-600 font-medium">筆跡顏色</span>
+                        <input type="color" id="penColor" value="#FF4757" class="w-9 h-7 rounded-lg cursor-pointer border-0 bg-transparent">
+                    </div>
+                    <div class="space-y-1.5">
+                        <div class="flex justify-between text-slate-600 font-medium">
+                            <span>筆畫粗細</span>
+                            <span id="penWidthVal" class="font-score font-bold text-[#0284C7]">3 px</span>
+                        </div>
+                        <input type="range" id="penWidth" min="1" max="12" value="3" class="sport-slider w-full">
+                    </div>
+                    <div class="text-[10px] text-slate-400 bg-[#F2F6FA] rounded-xl p-2 leading-relaxed">
+                        💡 使用橡皮擦滑過手繪線或文字標註即可直接刪除。
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- 中央清新運動場畫布區 -->
+        <main id="canvasContainer" class="flex-1 relative bg-white m-2.5 ml-1.5 rounded-[28px] border border-slate-200/90 shadow-[inset_0_2px_8px_rgba(24,34,53,0.03)] overflow-hidden min-w-0 min-h-0">
+            <canvas id="canvas"></canvas>
+
+            <!-- 左上角 5 格比例尺視覺標示（方便學生數 5cm / 10cm） -->
+            <div id="gridScaleBadge" class="pointer-events-none absolute top-3 left-3 bg-white/90 backdrop-blur border border-[#CFE2F3] rounded-full px-3 py-1 shadow-sm z-10 flex items-center gap-2 text-[11px] font-bold text-[#182235]">
+                <span class="inline-block w-6 h-[3px] rounded-full bg-[#00B4F0]"></span>
+                <span id="gridScaleHint" class="font-score text-[#0284C7]">加粗格線 = 每 5 格 (5 cm)</span>
+            </div>
+
+            <!-- 磁吸對齊提示膠囊 -->
+            <div id="snapIndicator" class="hidden pointer-events-none absolute top-3 right-3 bg-[#22C55E] text-white text-xs font-extrabold px-3.5 py-1.5 rounded-full shadow-[0_4px_12px_rgba(34,197,94,0.35)] z-20 flex items-center gap-1.5">
+                <i class="fa-solid fa-magnet"></i> 已磁吸對齊
+            </div>
+
+            <!-- 底部懸浮即時數據條 (Live Ticker HUD) -->
+            <div id="bottomBar" class="absolute bottom-3.5 left-1/2 -translate-x-1/2 bg-[#182235]/95 text-white backdrop-blur-md px-3.5 py-2 rounded-full shadow-[0_10px_28px_rgba(24,34,53,0.28)] border-2 border-white/80 z-20 flex items-center gap-3 text-xs max-w-[94%]">
+                <div class="flex items-center gap-2.5 truncate">
+                    <span id="bottomShapeTag" class="bg-[#00B4F0] text-white text-[11px] px-2.5 py-0.5 rounded-full font-extrabold shrink-0">點擊圖形</span>
+                    <span id="bottomMetrics" class="font-score font-semibold text-[#FACC15] text-[13px] truncate">半徑: -- | 角度: --</span>
+                </div>
+                <div id="bottomQuickActions" class="hidden items-center gap-1.5 pl-2.5 border-l border-white/15 shrink-0">
+                    <button id="quickDuplicateBtn" class="bg-white/15 hover:bg-[#00B4F0] active:scale-95 text-white px-2.5 py-1 rounded-full text-[11px] font-bold flex items-center gap-1 transition cursor-pointer" title="複製選取圖形">
+                        <i class="fa-regular fa-copy"></i> 複製
+                    </button>
+                    <button id="quickDeleteBtn" class="bg-[#FF4757] hover:bg-[#FF2E42] active:scale-95 text-white px-2.5 py-1 rounded-full text-[11px] font-bold flex items-center gap-1 transition cursor-pointer" title="刪除選取圖形">
+                        <i class="fa-solid fa-trash"></i> 刪除
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <!-- ▌ 右側可折疊「運動記分板」屬性與公式抽屜 (Scoreboard Inspector) -->
+        <aside id="rightDrawer" class="w-[320px] bg-white border-l border-slate-200/90 flex flex-col p-3.5 gap-3 shadow-[-6px_0_24px_rgba(24,34,53,0.06)] z-30 shrink-0 drawer-transition h-full overflow-y-auto custom-scroll">
+            <div class="flex items-center justify-between pb-2.5 border-b border-slate-100">
+                <h2 class="font-sport text-sm font-extrabold text-[#182235] flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-lg bg-[#E8F7FE] text-[#00B4F0] flex items-center justify-center text-xs">
+                        <i class="fa-solid fa-chart-simple"></i>
+                    </span>
+                    幾何記分板與設定
+                </h2>
+                <button id="closeDrawerBtn" class="w-7 h-7 rounded-full bg-[#F2F6FA] hover:bg-slate-200 text-slate-500 flex items-center justify-center transition cursor-pointer" title="收合記分板">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+
+            <!-- 深色運動場館電子記分板（核心數據區） -->
+            <div class="scoreboard-surface rounded-3xl p-3.5 text-white space-y-2.5 shadow-[0_6px_16px_rgba(24,34,53,0.16)]">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-extrabold tracking-wider text-sky-300 uppercase flex items-center gap-1.5">
+                        <i class="fa-solid fa-compass-drafting"></i> LIVE 幾何數據
+                    </span>
+                    <span id="shapeTypeBadge" class="bg-[#00B4F0] text-white text-[11px] px-2.5 py-0.5 rounded-full font-extrabold">未選取圖形</span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <div class="bg-white/10 rounded-2xl px-3 py-2 border border-white/10">
+                        <div class="text-[10px] font-bold text-slate-300">半徑 / 邊長</div>
+                        <div id="metricRadius" class="font-score text-lg font-bold text-[#FACC15] leading-tight mt-0.5">0 <span class="text-xs text-slate-300">cm</span></div>
+                    </div>
+                    <div class="bg-white/10 rounded-2xl px-3 py-2 border border-white/10">
+                        <div class="text-[10px] font-bold text-slate-300">圓心角</div>
+                        <div id="metricAngle" class="font-score text-lg font-bold text-[#4ADE80] leading-tight mt-0.5">0°</div>
+                    </div>
+                </div>
+
+                <!-- 潔白高對比算式推導卡片（彩色左豎條） -->
+                <div class="space-y-2 pt-0.5">
+                    <div class="bg-white text-[#182235] rounded-2xl px-3 py-2 border-l-[5px] border-[#00B4F0]">
+                        <div class="text-[10px] font-extrabold text-[#0284C7] mb-0.5">弧長 / 周長算式</div>
+                        <div id="arcFormula" class="font-score text-[12px] font-semibold leading-snug break-words text-[#182235]">請點擊畫布上的圖形檢視算式</div>
+                    </div>
+                    <div class="bg-white text-[#182235] rounded-2xl px-3 py-2 border-l-[5px] border-[#22C55E]">
+                        <div class="text-[10px] font-extrabold text-[#16A34A] mb-0.5">面積算式推導</div>
+                        <div id="areaFormula" class="font-score text-[12px] font-semibold leading-snug break-words text-[#182235]">請點擊畫布上的圖形檢視算式</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 單一圖形快捷動作 -->
+            <div class="grid grid-cols-2 gap-2">
+                <button id="duplicateShapeBtn" class="btn-tactile bg-[#EEF9FF] hover:bg-[#DCF3FF] text-[#0284C7] border border-[#BAE6FD] py-2 rounded-2xl text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer">
+                    <i class="fa-regular fa-copy"></i> 複製圖形
+                </button>
+                <button id="deleteShapeBtn" class="btn-tactile bg-[#FFF0F2] hover:bg-[#FFE0E4] text-[#FF4757] border border-[#FFC4CC] py-2 rounded-2xl text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-trash-can"></i> 刪除圖形
+                </button>
+            </div>
+
+            <!-- 尺寸、圓心角與旋轉控制卡片 -->
+            <div class="bg-[#F6F9FC] rounded-3xl p-3 border border-slate-200/80 space-y-3 text-xs">
+                <!-- 尺寸與圓心角微調區 -->
+                <div id="sizeControlBox" class="space-y-2.5 hidden">
+                    <div id="radiusControl" class="hidden space-y-1.5">
+                        <div class="flex justify-between items-center text-[11px]">
+                            <span class="font-bold text-slate-600">半徑 (r)</span>
+                            <span id="radiusVal" class="font-score font-bold text-[#0284C7] bg-white px-2 py-0.5 rounded-full border border-slate-200">3 cm</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button id="radiusDecBtn" class="btn-tactile w-8 h-8 bg-white border border-slate-200 rounded-full font-extrabold text-[#182235] shrink-0 cursor-pointer">−</button>
+                            <input type="range" id="radiusRange" min="24" max="240" step="12" value="72" class="sport-slider w-full">
+                            <button id="radiusIncBtn" class="btn-tactile w-8 h-8 bg-white border border-slate-200 rounded-full font-extrabold text-[#182235] shrink-0 cursor-pointer">+</button>
+                        </div>
+                    </div>
+
+                    <div id="sectorAngleControl" class="hidden space-y-1.5">
+                        <div class="flex justify-between items-center text-[11px]">
+                            <span class="font-bold text-slate-600">扇形圓心角 (θ)</span>
+                            <span id="sectorAngleVal" class="font-score font-bold text-[#0284C7] bg-white px-2 py-0.5 rounded-full border border-slate-200">90°</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button id="sectorDecBtn" class="btn-tactile w-8 h-8 bg-white border border-slate-200 rounded-full font-extrabold text-[#182235] shrink-0 cursor-pointer">−</button>
+                            <input type="range" id="sectorAngleRange" min="15" max="345" step="15" value="90" class="sport-slider w-full">
+                            <button id="sectorIncBtn" class="btn-tactile w-8 h-8 bg-white border border-slate-200 rounded-full font-extrabold text-[#182235] shrink-0 cursor-pointer">+</button>
+                        </div>
+                    </div>
+
+                    <div id="rectSizeControl" class="hidden space-y-2.5">
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between items-center text-[11px]">
+                                <span class="font-bold text-slate-600">寬度 (W)</span>
+                                <span id="widthVal" class="font-score font-bold text-[#0284C7] bg-white px-2 py-0.5 rounded-full border border-slate-200">5 cm</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button id="widthDecBtn" class="btn-tactile w-8 h-8 bg-white border border-slate-200 rounded-full font-extrabold text-[#182235] shrink-0 cursor-pointer">−</button>
+                                <input type="range" id="widthRange" min="24" max="360" step="12" value="120" class="sport-slider w-full">
+                                <button id="widthIncBtn" class="btn-tactile w-8 h-8 bg-white border border-slate-200 rounded-full font-extrabold text-[#182235] shrink-0 cursor-pointer">+</button>
+                            </div>
+                        </div>
+                        <div id="heightControlRow" class="space-y-1.5">
+                            <div class="flex justify-between items-center text-[11px]">
+                                <span class="font-bold text-slate-600">高度 (H)</span>
+                                <span id="heightVal" class="font-score font-bold text-[#0284C7] bg-white px-2 py-0.5 rounded-full border border-slate-200">3 cm</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button id="heightDecBtn" class="btn-tactile w-8 h-8 bg-white border border-slate-200 rounded-full font-extrabold text-[#182235] shrink-0 cursor-pointer">−</button>
+                                <input type="range" id="heightRange" min="24" max="360" step="12" value="72" class="sport-slider w-full">
+                                <button id="heightIncBtn" class="btn-tactile w-8 h-8 bg-white border border-slate-200 rounded-full font-extrabold text-[#182235] shrink-0 cursor-pointer">+</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="border-t border-slate-200/80 pt-1"></div>
+                </div>
+
+                <!-- 旋轉與快捷翻轉 -->
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center text-[11px]">
+                        <span class="font-bold text-slate-600">旋轉角度</span>
+                        <span id="angleVal" class="font-score font-bold text-[#0284C7] bg-white px-2 py-0.5 rounded-full border border-slate-200">0°</span>
+                    </div>
+                    <input type="range" id="angleRange" min="0" max="360" value="0" class="sport-slider w-full">
+                    <div class="grid grid-cols-4 gap-1.5 pt-0.5">
+                        <button data-rotate="-90" class="quick-rotate-btn btn-tactile bg-white hover:bg-[#EEF9FF] border border-slate-200 py-1.5 rounded-xl font-score text-[11px] font-bold text-[#182235] cursor-pointer">-90°</button>
+                        <button data-rotate="-45" class="quick-rotate-btn btn-tactile bg-white hover:bg-[#EEF9FF] border border-slate-200 py-1.5 rounded-xl font-score text-[11px] font-bold text-[#182235] cursor-pointer">-45°</button>
+                        <button data-rotate="45" class="quick-rotate-btn btn-tactile bg-white hover:bg-[#EEF9FF] border border-slate-200 py-1.5 rounded-xl font-score text-[11px] font-bold text-[#182235] cursor-pointer">+45°</button>
+                        <button data-rotate="90" class="quick-rotate-btn btn-tactile bg-white hover:bg-[#EEF9FF] border border-slate-200 py-1.5 rounded-xl font-score text-[11px] font-bold text-[#182235] cursor-pointer">+90°</button>
+                    </div>
+                    <div class="grid grid-cols-3 gap-1.5">
+                        <button id="flipHBtn" class="btn-tactile bg-white hover:bg-[#EEF9FF] border border-slate-200 py-1.5 rounded-xl text-[11px] font-bold text-[#182235] flex items-center justify-center gap-1 cursor-pointer" title="水平翻轉">
+                            <i class="fa-solid fa-arrows-left-right text-[#00B4F0]"></i> 水平
+                        </button>
+                        <button id="flipVBtn" class="btn-tactile bg-white hover:bg-[#EEF9FF] border border-slate-200 py-1.5 rounded-xl text-[11px] font-bold text-[#182235] flex items-center justify-center gap-1 cursor-pointer" title="垂直翻轉">
+                            <i class="fa-solid fa-arrows-up-down text-[#00B4F0]"></i> 垂直
+                        </button>
+                        <button id="resetAngleBtn" class="btn-tactile bg-white hover:bg-slate-100 border border-slate-200 py-1.5 rounded-xl text-[11px] font-bold text-slate-600 flex items-center justify-center gap-1 cursor-pointer" title="角度歸零">
+                            <i class="fa-solid fa-compass"></i> 歸零
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 運動配色與圖層卡片 -->
+            <div class="bg-[#F6F9FC] rounded-3xl p-3 border border-slate-200/80 space-y-3 text-xs">
+                <div class="space-y-2">
+                    <div class="text-[11px] font-extrabold text-slate-500">一指換色（運動活力色盤）</div>
+                    <div class="flex items-center justify-between gap-1.5 px-0.5">
+                        <button data-fill="#00B4F0" data-stroke="#0284C7" class="color-swatch w-8 h-8 rounded-full bg-[#00B4F0] border-2 border-white shadow-sm active:scale-90 transition cursor-pointer" title="運動電光藍"></button>
+                        <button data-fill="#84CC16" data-stroke="#4D7C0F" class="color-swatch w-8 h-8 rounded-full bg-[#84CC16] border-2 border-white shadow-sm active:scale-90 transition cursor-pointer" title="網球青檸綠"></button>
+                        <button data-fill="#FACC15" data-stroke="#CA8A04" class="color-swatch w-8 h-8 rounded-full bg-[#FACC15] border-2 border-white shadow-sm active:scale-90 transition cursor-pointer" title="排球陽光黃"></button>
+                        <button data-fill="#FF8A00" data-stroke="#C2410C" class="color-swatch w-8 h-8 rounded-full bg-[#FF8A00] border-2 border-white shadow-sm active:scale-90 transition cursor-pointer" title="保齡球橘"></button>
+                        <button data-fill="#FF4757" data-stroke="#E11D48" class="color-swatch w-8 h-8 rounded-full bg-[#FF4757] border-2 border-white shadow-sm active:scale-90 transition cursor-pointer" title="擊劍珊瑚紅"></button>
+                        <button data-fill="#8B5CF6" data-stroke="#6D28D9" class="color-swatch w-8 h-8 rounded-full bg-[#8B5CF6] border-2 border-white shadow-sm active:scale-90 transition cursor-pointer" title="羽球紫"></button>
+                        <button data-fill="#CBD5E1" data-stroke="#475569" class="color-swatch w-8 h-8 rounded-full bg-[#CBD5E1] border-2 border-white shadow-sm active:scale-90 transition cursor-pointer" title="場館淺灰"></button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 pt-1 border-t border-slate-200/70">
+                    <label class="flex items-center justify-between bg-white px-2.5 py-1.5 rounded-xl border border-slate-200 cursor-pointer">
+                        <span class="text-[11px] font-bold text-slate-600">填滿</span>
+                        <div class="flex items-center gap-1.5">
+                            <span id="fillColorText" class="hidden">#00B4F0</span>
+                            <input type="color" id="fillColor" value="#00B4F0" class="w-6 h-5 rounded cursor-pointer border-0 bg-transparent">
+                        </div>
+                    </label>
+                    <label class="flex items-center justify-between bg-white px-2.5 py-1.5 rounded-xl border border-slate-200 cursor-pointer">
+                        <span class="text-[11px] font-bold text-slate-600">框線</span>
+                        <div class="flex items-center gap-1.5">
+                            <span id="strokeColorText" class="hidden">#0284C7</span>
+                            <input type="color" id="strokeColor" value="#0284C7" class="w-6 h-5 rounded cursor-pointer border-0 bg-transparent">
+                        </div>
+                    </label>
+                </div>
+
+                <div class="space-y-1.5">
+                    <div class="flex justify-between text-[11px]">
+                        <span class="font-bold text-slate-600">透明度</span>
+                        <span id="opacityVal" class="font-score font-bold text-[#0284C7]">70%</span>
+                    </div>
+                    <input type="range" id="opacityRange" min="10" max="100" value="70" class="sport-slider w-full">
+                </div>
+
+                <!-- 圖層順序 -->
+                <div class="space-y-1.5 pt-1 border-t border-slate-200/70">
+                    <div class="text-[11px] font-extrabold text-slate-500">圖層前後順序</div>
+                    <div class="grid grid-cols-4 gap-1.5">
+                        <button id="layerFront" class="btn-tactile bg-white hover:bg-[#EEF9FF] border border-slate-200 py-1.5 rounded-xl text-[11px] font-bold text-[#182235] cursor-pointer">置頂</button>
+                        <button id="layerUp" class="btn-tactile bg-white hover:bg-[#EEF9FF] border border-slate-200 py-1.5 rounded-xl text-[11px] font-bold text-[#182235] cursor-pointer">上移</button>
+                        <button id="layerDown" class="btn-tactile bg-white hover:bg-[#EEF9FF] border border-slate-200 py-1.5 rounded-xl text-[11px] font-bold text-[#182235] cursor-pointer">下移</button>
+                        <button id="layerBack" class="btn-tactile bg-white hover:bg-[#EEF9FF] border border-slate-200 py-1.5 rounded-xl text-[11px] font-bold text-[#182235] cursor-pointer">置底</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 視覺化陰影演繹（差集挖空 / 交集亮顯） -->
+            <div class="bg-[#FFFBEB] border-2 border-[#FDE68A] rounded-3xl p-3 space-y-2.5 text-xs">
+                <div class="flex items-center justify-between">
+                    <span class="font-extrabold text-[#92400E] flex items-center gap-1.5">
+                        <i class="fa-solid fa-scissors text-[#D97706]"></i> 陰影面積演繹
+                    </span>
+                    <button id="clearDeductBtn" class="text-[11px] text-[#B45309] hover:text-[#FF4757] underline font-bold cursor-pointer">清除設定</button>
+                </div>
+                <p class="text-[11px] text-[#92400E]/90 leading-relaxed">點選圖形分別設為 A、B，可即時展示「挖空」或「交集」斜線陰影。</p>
+                <div class="grid grid-cols-2 gap-1.5">
+                    <button id="setBaseShapeBtn" class="btn-tactile bg-white hover:bg-amber-100 border border-amber-300 py-1.5 rounded-xl text-[11px] font-extrabold text-[#92400E] cursor-pointer">設為圖形 A</button>
+                    <button id="setSubShapeBtn" class="btn-tactile bg-white hover:bg-amber-100 border border-amber-300 py-1.5 rounded-xl text-[11px] font-extrabold text-[#92400E] cursor-pointer">設為圖形 B</button>
+                </div>
+                <div class="grid grid-cols-3 gap-1.5">
+                    <button data-bool="none" class="bool-mode-btn py-1.5 rounded-xl text-[11px] font-extrabold transition cursor-pointer">原圖疊加</button>
+                    <button data-bool="subtract" class="bool-mode-btn py-1.5 rounded-xl text-[11px] font-extrabold transition cursor-pointer">挖空 A−B</button>
+                    <button data-bool="intersect" class="bool-mode-btn py-1.5 rounded-xl text-[11px] font-extrabold transition cursor-pointer">交集 A∩B</button>
+                </div>
+                <div id="deductResultBox" class="hidden bg-white p-2.5 rounded-2xl border border-amber-200 font-score text-[12px] text-[#182235] space-y-1"></div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- 圓面積推導動畫 Modal (Switch Sports Stadium Style) -->
+    <div id="derivationModal" class="hidden fixed inset-0 bg-[#182235]/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="animate-pop bg-white rounded-[32px] shadow-2xl max-w-lg w-full p-5 space-y-4 border-2 border-slate-200">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="font-sport text-base font-extrabold text-[#182235] flex items-center gap-2">
+                    <span class="w-8 h-8 rounded-2xl bg-[#FACC15] text-[#182235] flex items-center justify-center text-sm">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    </span>
+                    圓面積公式・等積變形推導
+                </h3>
+                <button id="closeDerivationModal" class="w-8 h-8 rounded-full bg-[#F2F6FA] hover:bg-slate-200 text-slate-500 flex items-center justify-center cursor-pointer">
+                    <i class="fa-solid fa-xmark text-base"></i>
+                </button>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 text-xs">
+                <span class="font-extrabold text-slate-600">切割等分數：</span>
+                <div class="flex gap-1.5 flex-wrap">
+                    <button data-slices="8" class="slice-btn btn-tactile bg-[#00B4F0] text-white px-3.5 py-1.5 rounded-full font-score font-bold cursor-pointer">8 等分</button>
+                    <button data-slices="16" class="slice-btn btn-tactile bg-[#F2F6FA] text-[#182235] px-3.5 py-1.5 rounded-full font-score font-bold cursor-pointer">16 等分</button>
+                    <button data-slices="32" class="slice-btn btn-tactile bg-[#F2F6FA] text-[#182235] px-3.5 py-1.5 rounded-full font-score font-bold cursor-pointer">32 等分</button>
+                    <button data-slices="64" class="slice-btn btn-tactile bg-[#F2F6FA] text-[#182235] px-3.5 py-1.5 rounded-full font-score font-bold cursor-pointer">64 等分</button>
+                </div>
+            </div>
+
+            <div class="scoreboard-surface rounded-3xl p-3 flex flex-col items-center justify-center relative min-h-[230px]">
+                <canvas id="derivationCanvas" width="440" height="220" class="block max-w-full"></canvas>
+            </div>
+
+            <div class="space-y-2">
+                <div class="flex items-center justify-between text-xs">
+                    <button id="playDerivationBtn" class="btn-tactile-blue px-4 py-2 rounded-full font-extrabold flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-play"></i> 播放 / 暫停
+                    </button>
+                    <span id="derivationProgressText" class="font-score font-bold text-[#0284C7] bg-[#EEF9FF] px-3 py-1 rounded-full">展開進度：0%</span>
+                </div>
+                <input type="range" id="derivationSlider" min="0" max="100" value="0" class="sport-slider w-full">
+            </div>
+
+            <div class="bg-[#F2F6FA] border-l-[5px] border-[#00B4F0] p-3.5 rounded-2xl text-xs text-[#182235] leading-relaxed font-score space-y-1">
+                <div>✨ 近似平行四邊形的底長 ≈ 圓周長的一半 = <b class="text-[#0284C7]">π × r</b></div>
+                <div>✨ 近似平行四邊形的高 ≈ 圓半徑 = <b class="text-[#16A34A]">r</b></div>
+                <div class="font-extrabold text-[#182235] text-[13px] pt-1">∴ 圓面積 A = 底 × 高 = π × r × r = π r²</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 自訂文字標註輸入 Modal -->
+    <div id="textInputModal" class="hidden fixed inset-0 bg-[#182235]/55 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="animate-pop bg-white rounded-[28px] shadow-2xl max-w-sm w-full p-5 space-y-4 border-2 border-slate-200">
+            <h3 class="font-sport text-sm font-extrabold text-[#182235] flex items-center gap-2">
+                <span class="w-7 h-7 rounded-xl bg-[#EEF9FF] text-[#00B4F0] flex items-center justify-center">
+                    <i class="fa-solid fa-font"></i>
+                </span>
+                新增文字標註
+            </h3>
+            <input type="text" id="textModalInput" placeholder="例如：半徑 10 cm、陰影面積..." class="w-full border-2 border-slate-200 rounded-2xl px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:border-[#00B4F0]">
+            <div class="flex justify-end gap-2">
+                <button id="cancelTextModalBtn" class="btn-tactile px-4 py-2 rounded-full bg-[#F2F6FA] text-slate-600 text-xs font-bold hover:bg-slate-200 cursor-pointer">取消</button>
+                <button id="confirmTextModalBtn" class="btn-tactile-blue px-4 py-2 rounded-full text-xs font-extrabold cursor-pointer">確定加入</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 自訂清空確認 Modal -->
+    <div id="confirmClearModal" class="hidden fixed inset-0 bg-[#182235]/55 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="animate-pop bg-white rounded-[28px] shadow-2xl max-w-sm w-full p-5 space-y-4 border-2 border-slate-200">
+            <h3 class="font-sport text-sm font-extrabold text-[#182235] flex items-center gap-2">
+                <span class="w-7 h-7 rounded-xl bg-[#FFF0F2] text-[#FF4757] flex items-center justify-center">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </span>
+                確定要清空畫布嗎？
+            </h3>
+            <p class="text-xs text-slate-600 leading-relaxed">這將會移除目前畫布上所有的圖形、手繪筆跡與文字標註（您仍可隨時點擊「復原」按鈕還原）。</p>
+            <div class="flex justify-end gap-2">
+                <button id="cancelClearBtn" class="btn-tactile px-4 py-2 rounded-full bg-[#F2F6FA] text-slate-600 text-xs font-bold hover:bg-slate-200 cursor-pointer">取消</button>
+                <button id="confirmClearBtn" class="btn-tactile px-4 py-2 rounded-full bg-[#FF4757] hover:bg-[#FF2E42] text-white text-xs font-extrabold cursor-pointer">確定清空</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 懸浮遊戲風提示橫幅 (Banner Toast) -->
+    <div id="toastNotification" class="hidden animate-pop fixed top-[70px] left-1/2 -translate-x-1/2 bg-[#182235] text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-[0_10px_28px_rgba(24,34,53,0.28)] border-2 border-white z-50 flex items-center gap-2">
+        <span class="w-5 h-5 rounded-full bg-[#22C55E] text-white flex items-center justify-center text-[10px]">
+            <i class="fa-solid fa-check"></i>
+        </span>
+        <span id="toastMessage">通知訊息</span>
+    </div>
+
+    <script>
+        /* =========================================================
+           1. 全域常數與應用程式狀態
+           ========================================================= */
+        const GRID_SIZE = 24; // 每 1 格 = 24px（每 5 格 = 120px 加粗輔助線）
+        const MAX_HISTORY = 30;
+
+        const state = {
+            shapes: [],
+            selectedShape: null,
+            tool: 'select',
+            gridType: 'line',
+            cmPerGrid: 1,
+            showLabels: true,
+            snapEnabled: true,
+            soundEnabled: false, // 預設靜音，避免全班平板同時出聲干擾課堂
+            usePiValue: true,
+            piVal: 3.14,
+            isDragging: false,
+            isRotating: false,
+            dragMoved: false,
+            dragTarget: null,
+            dragOffset: { x: 0, y: 0 },
+            lastSnapKey: '',
+            canvasSize: { w: 0, h: 0, dpr: 1 },
+            strokes: [],
+            currentStroke: null,
+            texts: [],
+            deductBaseShape: null,
+            deductSubShape: null,
+            booleanMode: 'none', // 'none' | 'subtract' | 'intersect'
+            history: [],
+            historyIndex: -1,
+            pendingTextPoint: null,
+            erasedSomething: false
+        };
+
+        /* =========================================================
+           2. Switch Sports 風格輕量合成音效引擎 (純 Web Audio API，離線可用)
+           ========================================================= */
+        const SoundFX = (() => {
+            let audioCtx = null;
+            function ensureContext() {
+                if (!audioCtx) {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContextClass) audioCtx = new AudioContextClass();
+                }
+                if (audioCtx && audioCtx.state === 'suspended') {
+                    audioCtx.resume().catch(() => {});
+                }
+                return audioCtx;
+            }
+
+            function playTone({ freqStart, freqEnd, duration = 0.07, type = 'sine', volume = 0.12, delay = 0 }) {
+                if (!state.soundEnabled) return;
+                const ac = ensureContext();
+                if (!ac) return;
+                try {
+                    const now = ac.currentTime + delay;
+                    const osc = ac.createOscillator();
+                    const gain = ac.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freqStart, now);
+                    if (freqEnd && freqEnd !== freqStart) {
+                        osc.frequency.exponentialRampToValueAtTime(freqEnd, now + duration);
+                    }
+                    gain.gain.setValueAtTime(0.0001, now);
+                    gain.gain.linearRampToValueAtTime(volume, now + 0.01);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+                    osc.connect(gain);
+                    gain.connect(ac.destination);
+                    osc.start(now);
+                    osc.stop(now + duration + 0.015);
+                } catch (_) {
+                    // 略過裝置不支援音訊的錯誤
+                }
+            }
+
+            return {
+                pop() {
+                    playTone({ freqStart: 520, freqEnd: 820, duration: 0.06, type: 'sine', volume: 0.11 });
+                },
+                toggle(isOn) {
+                    if (isOn) {
+                        playTone({ freqStart: 587, freqEnd: 880, duration: 0.07, type: 'triangle', volume: 0.11 });
+                    } else {
+                        playTone({ freqStart: 520, freqEnd: 340, duration: 0.07, type: 'triangle', volume: 0.09 });
+                    }
+                },
+                snap() {
+                    playTone({ freqStart: 1240, freqEnd: 1560, duration: 0.045, type: 'sine', volume: 0.08 });
+                },
+                delete() {
+                    playTone({ freqStart: 320, freqEnd: 150, duration: 0.09, type: 'triangle', volume: 0.12 });
+                },
+                chime() {
+                    playTone({ freqStart: 523.25, freqEnd: 523.25, duration: 0.09, type: 'sine', volume: 0.1, delay: 0 });
+                    playTone({ freqStart: 659.25, freqEnd: 659.25, duration: 0.09, type: 'sine', volume: 0.1, delay: 0.06 });
+                    playTone({ freqStart: 783.99, freqEnd: 1046.5, duration: 0.14, type: 'sine', volume: 0.11, delay: 0.12 });
+                }
+            };
+        })();
+
+        /* =========================================================
+           3. DOM 元素參照
+           ========================================================= */
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const canvasContainer = document.getElementById('canvasContainer');
+        const rightDrawer = document.getElementById('rightDrawer');
+        const toggleDrawerBtn = document.getElementById('toggleDrawerBtn');
+        const closeDrawerBtn = document.getElementById('closeDrawerBtn');
+
+        const gridSelect = document.getElementById('gridSelect');
+        const scaleSelect = document.getElementById('scaleSelect');
+        const gridScaleBadge = document.getElementById('gridScaleBadge');
+        const gridScaleHint = document.getElementById('gridScaleHint');
+        const labelToggleBtn = document.getElementById('labelToggleBtn');
+        const labelToggleText = document.getElementById('labelToggleText');
+        const snapToggleBtn = document.getElementById('snapToggleBtn');
+        const snapLabel = document.getElementById('snapLabel');
+        const snapIndicator = document.getElementById('snapIndicator');
+        const piToggleBtn = document.getElementById('piToggleBtn');
+        const soundToggleBtn = document.getElementById('soundToggleBtn');
+        const soundIcon = document.getElementById('soundIcon');
+        const soundLabel = document.getElementById('soundLabel');
+
+        const templateMenuBtn = document.getElementById('templateMenuBtn');
+        const templateMenu = document.getElementById('templateMenu');
+        const clearBtn = document.getElementById('clearBtn');
+        const undoBtn = document.getElementById('undoBtn');
+        const redoBtn = document.getElementById('redoBtn');
+        const shareUrlBtn = document.getElementById('shareUrlBtn');
+        const exportPngBtn = document.getElementById('exportPngBtn');
+
+        const addShapeMenuBtn = document.getElementById('addShapeMenuBtn');
+        const shapePopover = document.getElementById('shapePopover');
+        const toolSelect = document.getElementById('toolSelect');
+        const toolPen = document.getElementById('toolPen');
+        const toolText = document.getElementById('toolText');
+        const toolEraser = document.getElementById('toolEraser');
+        const drawingOptions = document.getElementById('drawingOptions');
+        const penColor = document.getElementById('penColor');
+        const penWidth = document.getElementById('penWidth');
+        const penWidthVal = document.getElementById('penWidthVal');
+
+        const fillColor = document.getElementById('fillColor');
+        const strokeColor = document.getElementById('strokeColor');
+        const opacityRange = document.getElementById('opacityRange');
+        const opacityVal = document.getElementById('opacityVal');
+        const angleRange = document.getElementById('angleRange');
+        const angleVal = document.getElementById('angleVal');
+        const flipHBtn = document.getElementById('flipHBtn');
+        const flipVBtn = document.getElementById('flipVBtn');
+        const resetAngleBtn = document.getElementById('resetAngleBtn');
+
+        const layerFront = document.getElementById('layerFront');
+        const layerUp = document.getElementById('layerUp');
+        const layerDown = document.getElementById('layerDown');
+        const layerBack = document.getElementById('layerBack');
+
+        const duplicateShapeBtn = document.getElementById('duplicateShapeBtn');
+        const deleteShapeBtn = document.getElementById('deleteShapeBtn');
+        const bottomQuickActions = document.getElementById('bottomQuickActions');
+        const quickDuplicateBtn = document.getElementById('quickDuplicateBtn');
+        const quickDeleteBtn = document.getElementById('quickDeleteBtn');
+        const bottomShapeTag = document.getElementById('bottomShapeTag');
+        const bottomMetrics = document.getElementById('bottomMetrics');
+
+        const sizeControlBox = document.getElementById('sizeControlBox');
+        const radiusControl = document.getElementById('radiusControl');
+        const radiusRange = document.getElementById('radiusRange');
+        const radiusVal = document.getElementById('radiusVal');
+        const radiusDecBtn = document.getElementById('radiusDecBtn');
+        const radiusIncBtn = document.getElementById('radiusIncBtn');
+
+        const sectorAngleControl = document.getElementById('sectorAngleControl');
+        const sectorAngleRange = document.getElementById('sectorAngleRange');
+        const sectorAngleVal = document.getElementById('sectorAngleVal');
+        const sectorDecBtn = document.getElementById('sectorDecBtn');
+        const sectorIncBtn = document.getElementById('sectorIncBtn');
+
+        const rectSizeControl = document.getElementById('rectSizeControl');
+        const heightControlRow = document.getElementById('heightControlRow');
+        const widthRange = document.getElementById('widthRange');
+        const widthVal = document.getElementById('widthVal');
+        const widthDecBtn = document.getElementById('widthDecBtn');
+        const widthIncBtn = document.getElementById('widthIncBtn');
+        const heightRange = document.getElementById('heightRange');
+        const heightVal = document.getElementById('heightVal');
+        const heightDecBtn = document.getElementById('heightDecBtn');
+        const heightIncBtn = document.getElementById('heightIncBtn');
+
+        const shapeTypeBadge = document.getElementById('shapeTypeBadge');
+        const metricRadius = document.getElementById('metricRadius');
+        const metricAngle = document.getElementById('metricAngle');
+        const arcFormula = document.getElementById('arcFormula');
+        const areaFormula = document.getElementById('areaFormula');
+
+        const setBaseShapeBtn = document.getElementById('setBaseShapeBtn');
+        const setSubShapeBtn = document.getElementById('setSubShapeBtn');
+        const clearDeductBtn = document.getElementById('clearDeductBtn');
+        const deductResultBox = document.getElementById('deductResultBox');
+
+        const derivationBtn = document.getElementById('derivationBtn');
+        const derivationModal = document.getElementById('derivationModal');
+        const closeDerivationModal = document.getElementById('closeDerivationModal');
+        const derivationCanvas = document.getElementById('derivationCanvas');
+        const dCtx = derivationCanvas.getContext('2d');
+        const playDerivationBtn = document.getElementById('playDerivationBtn');
+        const derivationSlider = document.getElementById('derivationSlider');
+        const derivationProgressText = document.getElementById('derivationProgressText');
+
+        const textInputModal = document.getElementById('textInputModal');
+        const textModalInput = document.getElementById('textModalInput');
+        const cancelTextModalBtn = document.getElementById('cancelTextModalBtn');
+        const confirmTextModalBtn = document.getElementById('confirmTextModalBtn');
+
+        const confirmClearModal = document.getElementById('confirmClearModal');
+        const cancelClearBtn = document.getElementById('cancelClearBtn');
+        const confirmClearBtn = document.getElementById('confirmClearBtn');
+
+        const toastNotification = document.getElementById('toastNotification');
+        const toastMessage = document.getElementById('toastMessage');
+
+        /* =========================================================
+           4. 數學工具與 Switch 風格繪圖輔助
+           ========================================================= */
+        function fmtNum(n) {
+            if (!Number.isFinite(n)) return '0';
+            const rounded = Math.round(n * 100) / 100;
+            return Number.isInteger(rounded) ? String(rounded) : String(rounded);
+        }
+
+        function pxToCm(px) {
+            return (px / GRID_SIZE) * state.cmPerGrid;
+        }
+
+        // 建立課本風格斜線陰影圖樣
+        let hatchPatternCanvas = null;
+        function getHatchPattern(targetCtx, bgColor = 'rgba(250, 204, 21, 0.35)', lineColor = 'rgba(202, 138, 4, 0.9)') {
+            if (!hatchPatternCanvas) {
+                hatchPatternCanvas = document.createElement('canvas');
+                hatchPatternCanvas.width = 12;
+                hatchPatternCanvas.height = 12;
+            }
+            const pCtx = hatchPatternCanvas.getContext('2d');
+            pCtx.clearRect(0, 0, 12, 12);
+            pCtx.fillStyle = bgColor;
+            pCtx.fillRect(0, 0, 12, 12);
+            pCtx.strokeStyle = lineColor;
+            pCtx.lineWidth = 2;
+            pCtx.beginPath();
+            pCtx.moveTo(-2, 12);
+            pCtx.lineTo(12, -2);
+            pCtx.moveTo(4, 14);
+            pCtx.lineTo(14, 4);
+            pCtx.stroke();
+            return targetCtx.createPattern(hatchPatternCanvas, 'repeat');
+        }
+
+        // Switch Sports 膠囊貼紙標籤（帶細白外框與清晰對比）
+        function drawPillLabel(targetCtx, text, x, y, bgColor = '#182235', textColor = '#ffffff') {
+            targetCtx.save();
+            targetCtx.font = '700 11.5px "Fredoka", "Outfit", "Noto Sans TC", sans-serif';
+            const metrics = targetCtx.measureText(text);
+            const padX = 8;
+            const boxW = metrics.width + padX * 2;
+            const boxH = 21;
+            const bx = x - boxW / 2;
+            const by = y - boxH / 2;
+            const r = boxH / 2;
+
+            targetCtx.shadowColor = 'rgba(24, 34, 53, 0.18)';
+            targetCtx.shadowBlur = 6;
+            targetCtx.shadowOffsetY = 2;
+
+            targetCtx.fillStyle = bgColor;
+            targetCtx.beginPath();
+            targetCtx.moveTo(bx + r, by);
+            targetCtx.lineTo(bx + boxW - r, by);
+            targetCtx.arcTo(bx + boxW, by, bx + boxW, by + r, r);
+            targetCtx.arcTo(bx + boxW, by + boxH, bx + boxW - r, by + boxH, r);
+            targetCtx.lineTo(bx + r, by + boxH);
+            targetCtx.arcTo(bx, by + boxH, bx, by + r, r);
+            targetCtx.arcTo(bx, by, bx + r, by, r);
+            targetCtx.closePath();
+            targetCtx.fill();
+
+            targetCtx.shadowColor = 'transparent';
+            targetCtx.strokeStyle = '#ffffff';
+            targetCtx.lineWidth = 1.8;
+            targetCtx.stroke();
+
+            targetCtx.fillStyle = textColor;
+            targetCtx.textAlign = 'center';
+            targetCtx.textBaseline = 'middle';
+            targetCtx.fillText(text, x, y + 0.5);
+            targetCtx.restore();
+        }
+
+        /* =========================================================
+           5. 幾何圖形類別 (Shape)
+           ========================================================= */
+        class Shape {
+            constructor(type, x, y, options = {}) {
+                this.id = options.id || (Date.now() + Math.random());
+                this.type = type;
+                this.x = x;
+                this.y = y;
+                this.radius = options.radius || 72;
+                this.width = options.width || 120;
+                this.height = options.height || 72;
+                this.angle = options.angle || 0;
+                this.sectorAngle = options.sectorAngle ||
+                    (type === 'sector90' ? 90 : type === 'sector180' ? 180 : type === 'sectorCustom' ? 120 : 360);
+                this.flipX = options.flipX === -1 ? -1 : 1;
+                this.flipY = options.flipY === -1 ? -1 : 1;
+
+                // 預設套用 Switch Sports 活力配色
+                const defaultColors = {
+                    circle: ['#00B4F0', '#0284C7'],
+                    sector90: ['#FF8A00', '#C2410C'],
+                    sector180: ['#84CC16', '#4D7C0F'],
+                    sectorCustom: ['#8B5CF6', '#6D28D9'],
+                    square: ['#FF4757', '#E11D48'],
+                    rect: ['#22C55E', '#15803D']
+                };
+                const def = defaultColors[type] || ['#00B4F0', '#0284C7'];
+                this.fillColor = options.fillColor || def[0];
+                this.strokeColor = options.strokeColor || def[1];
+                this.opacity = options.opacity !== undefined ? options.opacity : 0.72;
+            }
+
+            getRotateHandlePos() {
+                const offset = (this.type === 'square' || this.type === 'rect')
+                    ? this.height / 2 + 28
+                    : this.radius + 28;
+                const rad = (this.angle * Math.PI) / 180;
+                return {
+                    x: this.x + offset * Math.sin(rad),
+                    y: this.y - offset * Math.cos(rad)
+                };
+            }
+
+            hitTestRotateHandle(px, py) {
+                const h = this.getRotateHandlePos();
+                return Math.hypot(px - h.x, py - h.y) <= 20;
+            }
+
+            getTypeName() {
+                const map = {
+                    circle: '圓形',
+                    sector90: '90° 扇形',
+                    sector180: '180° 半圓',
+                    sectorCustom: `${this.sectorAngle}° 扇形`,
+                    square: '正方形',
+                    rect: '長方形'
+                };
+                return map[this.type] || this.type;
+            }
+
+            getArea() {
+                const pi = state.usePiValue ? state.piVal : Math.PI;
+                if (this.type === 'circle') {
+                    const r = pxToCm(this.radius);
+                    return pi * r * r;
+                } else if (this.type === 'square' || this.type === 'rect') {
+                    return pxToCm(this.width) * pxToCm(this.height);
+                } else {
+                    const r = pxToCm(this.radius);
+                    return pi * r * r * (this.sectorAngle / 360);
+                }
+            }
+
+            getAreaPiCoeff() {
+                const r = pxToCm(this.radius);
+                if (this.type === 'circle') return r * r;
+                return r * r * (this.sectorAngle / 360);
+            }
+
+            getArcLength() {
+                const pi = state.usePiValue ? state.piVal : Math.PI;
+                if (this.type === 'circle') {
+                    return 2 * pi * pxToCm(this.radius);
+                } else if (this.type === 'square' || this.type === 'rect') {
+                    return 2 * (pxToCm(this.width) + pxToCm(this.height));
+                } else {
+                    return 2 * pi * pxToCm(this.radius) * (this.sectorAngle / 360);
+                }
+            }
+
+            getArcPiCoeff() {
+                const r = pxToCm(this.radius);
+                if (this.type === 'circle') return 2 * r;
+                return 2 * r * (this.sectorAngle / 360);
+            }
+
+            tracePath(targetCtx) {
+                targetCtx.beginPath();
+                if (this.type === 'circle') {
+                    targetCtx.arc(0, 0, this.radius, 0, Math.PI * 2);
+                } else if (this.type === 'square' || this.type === 'rect') {
+                    targetCtx.rect(-this.width / 2, -this.height / 2, this.width, this.height);
+                } else {
+                    const endRad = (this.sectorAngle * Math.PI) / 180;
+                    targetCtx.moveTo(0, 0);
+                    targetCtx.arc(0, 0, this.radius, 0, endRad);
+                    targetCtx.closePath();
+                }
+            }
+
+            localToWorld(lx, ly) {
+                const fx = lx * this.flipX;
+                const fy = ly * this.flipY;
+                const rad = (this.angle * Math.PI) / 180;
+                return {
+                    x: this.x + fx * Math.cos(rad) - fy * Math.sin(rad),
+                    y: this.y + fx * Math.sin(rad) + fy * Math.cos(rad)
+                };
+            }
+
+            drawLabels(targetCtx) {
+                targetCtx.save();
+                if (this.type === 'circle') {
+                    const pCenter = this.localToWorld(0, 0);
+                    const pEdge = this.localToWorld(this.radius, 0);
+                    targetCtx.strokeStyle = 'rgba(24, 34, 53, 0.72)';
+                    targetCtx.lineWidth = 1.6;
+                    targetCtx.setLineDash([4, 3]);
+                    targetCtx.beginPath();
+                    targetCtx.moveTo(pCenter.x, pCenter.y);
+                    targetCtx.lineTo(pEdge.x, pEdge.y);
+                    targetCtx.stroke();
+                    targetCtx.setLineDash([]);
+
+                    targetCtx.fillStyle = '#182235';
+                    targetCtx.beginPath();
+                    targetCtx.arc(pCenter.x, pCenter.y, 3.2, 0, Math.PI * 2);
+                    targetCtx.fill();
+
+                    const mid = this.localToWorld(this.radius * 0.52, -14);
+                    drawPillLabel(targetCtx, `r = ${fmtNum(pxToCm(this.radius))} cm`, mid.x, mid.y);
+                } else if (this.type === 'square' || this.type === 'rect') {
+                    const topMid = this.localToWorld(0, -this.height / 2 - 14);
+                    const wCm = fmtNum(pxToCm(this.width));
+                    const hCm = fmtNum(pxToCm(this.height));
+                    drawPillLabel(targetCtx, this.type === 'square' ? `${wCm} cm` : `寬 ${wCm} cm`, topMid.x, topMid.y);
+                    if (this.type === 'rect') {
+                        const rightMid = this.localToWorld(this.width / 2 + 28, 0);
+                        drawPillLabel(targetCtx, `高 ${hCm} cm`, rightMid.x, rightMid.y);
+                    }
+                } else {
+                    const arcR = Math.min(24, this.radius * 0.4);
+                    targetCtx.save();
+                    targetCtx.translate(this.x, this.y);
+                    targetCtx.rotate((this.angle * Math.PI) / 180);
+                    targetCtx.scale(this.flipX, this.flipY);
+                    targetCtx.strokeStyle = 'rgba(24, 34, 53, 0.72)';
+                    targetCtx.lineWidth = 1.6;
+                    targetCtx.beginPath();
+                    targetCtx.arc(0, 0, arcR, 0, (this.sectorAngle * Math.PI) / 180);
+                    targetCtx.stroke();
+                    targetCtx.restore();
+
+                    const halfRad = ((this.sectorAngle / 2) * Math.PI) / 180;
+                    const angleDist = Math.min(this.radius * 0.52, arcR + 20);
+                    const anglePos = this.localToWorld(Math.cos(halfRad) * angleDist, Math.sin(halfRad) * angleDist);
+                    drawPillLabel(targetCtx, `${this.sectorAngle}°`, anglePos.x, anglePos.y, '#00B4F0');
+
+                    const rPos = this.localToWorld(this.radius * 0.55, -14);
+                    drawPillLabel(targetCtx, `r=${fmtNum(pxToCm(this.radius))}cm`, rPos.x, rPos.y);
+                }
+                targetCtx.restore();
+            }
+
+            contains(px, py) {
+                const dx = px - this.x;
+                const dy = py - this.y;
+                const rad = (-this.angle * Math.PI) / 180;
+                const lx = (dx * Math.cos(rad) - dy * Math.sin(rad)) * this.flipX;
+                const ly = (dx * Math.sin(rad) + dy * Math.cos(rad)) * this.flipY;
+
+                if (this.type === 'circle') {
+                    return Math.hypot(lx, ly) <= this.radius;
+                } else if (this.type === 'square' || this.type === 'rect') {
+                    return Math.abs(lx) <= this.width / 2 && Math.abs(ly) <= this.height / 2;
+                } else {
+                    const dist = Math.hypot(lx, ly);
+                    if (dist > this.radius) return false;
+                    let deg = (Math.atan2(ly, lx) * 180) / Math.PI;
+                    if (deg < 0) deg += 360;
+                    return deg <= this.sectorAngle;
+                }
+            }
+
+            draw(targetCtx) {
+                targetCtx.save();
+                targetCtx.translate(this.x, this.y);
+                targetCtx.rotate((this.angle * Math.PI) / 180);
+
+                // 本體繪製
+                targetCtx.save();
+                targetCtx.scale(this.flipX, this.flipY);
+                targetCtx.globalAlpha = this.opacity;
+                targetCtx.fillStyle = this.fillColor;
+                targetCtx.strokeStyle = this.strokeColor;
+                targetCtx.lineWidth = 2.6;
+                targetCtx.lineJoin = 'round';
+
+                this.tracePath(targetCtx);
+                targetCtx.fill();
+                targetCtx.stroke();
+
+                // Switch 雙層電光藍選取外框
+                if (state.selectedShape === this && targetCtx === ctx) {
+                    targetCtx.globalAlpha = 1;
+                    targetCtx.strokeStyle = '#ffffff';
+                    targetCtx.lineWidth = 4.5;
+                    targetCtx.setLineDash([6, 4]);
+                    if (this.type === 'circle') {
+                        targetCtx.beginPath();
+                        targetCtx.arc(0, 0, this.radius + 5, 0, Math.PI * 2);
+                        targetCtx.stroke();
+                    } else if (this.type === 'square' || this.type === 'rect') {
+                        targetCtx.strokeRect(-this.width / 2 - 5, -this.height / 2 - 5, this.width + 10, this.height + 10);
+                    } else {
+                        targetCtx.beginPath();
+                        targetCtx.arc(0, 0, this.radius + 5, 0, (this.sectorAngle * Math.PI) / 180);
+                        targetCtx.stroke();
+                    }
+
+                    targetCtx.strokeStyle = '#00B4F0';
+                    targetCtx.lineWidth = 2.4;
+                    if (this.type === 'circle') {
+                        targetCtx.beginPath();
+                        targetCtx.arc(0, 0, this.radius + 5, 0, Math.PI * 2);
+                        targetCtx.stroke();
+                    } else if (this.type === 'square' || this.type === 'rect') {
+                        targetCtx.strokeRect(-this.width / 2 - 5, -this.height / 2 - 5, this.width + 10, this.height + 10);
+                    } else {
+                        targetCtx.beginPath();
+                        targetCtx.arc(0, 0, this.radius + 5, 0, (this.sectorAngle * Math.PI) / 180);
+                        targetCtx.stroke();
+                    }
+                    targetCtx.setLineDash([]);
+                }
+                targetCtx.restore();
+
+                // 旋轉把手與中心點（保持正向不隨翻轉鏡像）
+                if (state.selectedShape === this && targetCtx === ctx) {
+                    targetCtx.globalAlpha = 1;
+                    const handleOffset = (this.type === 'square' || this.type === 'rect')
+                        ? this.height / 2 + 28
+                        : this.radius + 28;
+
+                    targetCtx.strokeStyle = '#00B4F0';
+                    targetCtx.lineWidth = 2;
+                    targetCtx.setLineDash([3, 3]);
+                    targetCtx.beginPath();
+                    targetCtx.moveTo(0, 0);
+                    targetCtx.lineTo(0, -handleOffset);
+                    targetCtx.stroke();
+                    targetCtx.setLineDash([]);
+
+                    // 中心基準圓點
+                    targetCtx.fillStyle = '#ffffff';
+                    targetCtx.strokeStyle = '#182235';
+                    targetCtx.lineWidth = 2;
+                    targetCtx.beginPath();
+                    targetCtx.arc(0, 0, 4.5, 0, Math.PI * 2);
+                    targetCtx.fill();
+                    targetCtx.stroke();
+
+                    // Switch 電光藍旋轉圓鈕
+                    targetCtx.shadowColor = 'rgba(0, 180, 240, 0.4)';
+                    targetCtx.shadowBlur = 8;
+                    targetCtx.fillStyle = '#00B4F0';
+                    targetCtx.strokeStyle = '#ffffff';
+                    targetCtx.lineWidth = 3;
+                    targetCtx.beginPath();
+                    targetCtx.arc(0, -handleOffset, 10.5, 0, Math.PI * 2);
+                    targetCtx.fill();
+                    targetCtx.stroke();
+                    targetCtx.shadowColor = 'transparent';
+
+                    targetCtx.fillStyle = '#ffffff';
+                    targetCtx.beginPath();
+                    targetCtx.arc(0, -handleOffset, 3, 0, Math.PI * 2);
+                    targetCtx.fill();
+                }
+
+                targetCtx.restore();
+            }
+        }
+
+        /* =========================================================
+           6. 畫布自適應 (Retina / 平板 DPR) 與懸浮提示
+           ========================================================= */
+        function resizeCanvas() {
+            const rect = canvasContainer.getBoundingClientRect();
+            if (rect.width > 0 && rect.height > 0) {
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                state.canvasSize = { w: rect.width, h: rect.height, dpr };
+                canvas.width = Math.round(rect.width * dpr);
+                canvas.height = Math.round(rect.height * dpr);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                render();
+            }
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            toastMessage.textContent = msg;
+            toastNotification.classList.remove('hidden');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toastNotification.classList.add('hidden');
+            }, 2400);
+        }
+
+        /* =========================================================
+           7. 歷史紀錄 (復原 / 重做) 與圖形複製刪除
+           ========================================================= */
+        function createSnapshot() {
+            return JSON.stringify({
+                shapes: state.shapes.map(s => ({
+                    id: s.id, type: s.type, x: s.x, y: s.y, radius: s.radius,
+                    width: s.width, height: s.height, angle: s.angle, sectorAngle: s.sectorAngle,
+                    flipX: s.flipX, flipY: s.flipY,
+                    fillColor: s.fillColor, strokeColor: s.strokeColor, opacity: s.opacity
+                })),
+                strokes: state.strokes,
+                texts: state.texts,
+                cmPerGrid: state.cmPerGrid,
+                showLabels: state.showLabels,
+                booleanMode: state.booleanMode,
+                selectedId: state.selectedShape ? state.selectedShape.id : null,
+                deductBaseId: state.deductBaseShape ? state.deductBaseShape.id : null,
+                deductSubId: state.deductSubShape ? state.deductSubShape.id : null
+            });
+        }
+
+        function updateHistoryButtons() {
+            undoBtn.disabled = state.historyIndex <= 0;
+            redoBtn.disabled = state.historyIndex >= state.history.length - 1;
+        }
+
+        function saveHistory() {
+            const snap = createSnapshot();
+            if (state.historyIndex >= 0 && state.history[state.historyIndex] === snap) return;
+            state.history = state.history.slice(0, state.historyIndex + 1);
+            state.history.push(snap);
+            if (state.history.length > MAX_HISTORY) {
+                state.history.shift();
+            } else {
+                state.historyIndex++;
+            }
+            updateHistoryButtons();
+        }
+
+        function restoreSnapshot(snapStr) {
+            const data = JSON.parse(snapStr);
+            state.shapes = (data.shapes || []).map(s => new Shape(s.type, s.x, s.y, s));
+            state.strokes = data.strokes || [];
+            state.texts = data.texts || [];
+            if (data.cmPerGrid) {
+                state.cmPerGrid = data.cmPerGrid;
+                scaleSelect.value = String(data.cmPerGrid);
+                updateGridScaleHint();
+            }
+            if (typeof data.showLabels === 'boolean') {
+                state.showLabels = data.showLabels;
+                updateLabelToggleUI();
+            }
+            state.booleanMode = data.booleanMode || 'none';
+            state.selectedShape = state.shapes.find(s => s.id === data.selectedId) || null;
+            state.deductBaseShape = state.shapes.find(s => s.id === data.deductBaseId) || null;
+            state.deductSubShape = state.shapes.find(s => s.id === data.deductSubId) || null;
+            updateBooleanModeUI();
+            updateInspector();
+            updateHistoryButtons();
+            render();
+        }
+
+        function undo() {
+            if (state.historyIndex > 0) {
+                state.historyIndex--;
+                restoreSnapshot(state.history[state.historyIndex]);
+                SoundFX.pop();
+                showToast('已復原上一步');
+            }
+        }
+
+        function redo() {
+            if (state.historyIndex < state.history.length - 1) {
+                state.historyIndex++;
+                restoreSnapshot(state.history[state.historyIndex]);
+                SoundFX.pop();
+                showToast('已重做操作');
+            }
+        }
+
+        function duplicateSelectedShape() {
+            if (!state.selectedShape) {
+                showToast('請先點選要複製的圖形');
+                return;
+            }
+            const src = state.selectedShape;
+            const copy = new Shape(src.type, src.x + GRID_SIZE, src.y + GRID_SIZE, {
+                radius: src.radius,
+                width: src.width,
+                height: src.height,
+                angle: src.angle,
+                sectorAngle: src.sectorAngle,
+                flipX: src.flipX,
+                flipY: src.flipY,
+                fillColor: src.fillColor,
+                strokeColor: src.strokeColor,
+                opacity: src.opacity
+            });
+            state.shapes.push(copy);
+            state.selectedShape = copy;
+            saveHistory();
+            updateInspector();
+            render();
+            SoundFX.pop();
+            showToast('已複製圖形');
+        }
+
+        function deleteSelectedShape() {
+            if (!state.selectedShape) {
+                showToast('請先點選要刪除的圖形');
+                return;
+            }
+            const target = state.selectedShape;
+            state.shapes = state.shapes.filter(s => s !== target);
+            if (state.deductBaseShape === target) state.deductBaseShape = null;
+            if (state.deductSubShape === target) state.deductSubShape = null;
+            if (!state.deductBaseShape || !state.deductSubShape) {
+                state.booleanMode = 'none';
+                updateBooleanModeUI();
+            }
+            state.selectedShape = null;
+            saveHistory();
+            updateInspector();
+            render();
+            SoundFX.delete();
+            showToast('已刪除圖形');
+        }
+
+        /* =========================================================
+           8. 網格繪製（每 5 格微微加粗輔助線，方便數 5cm / 10cm）
+           ========================================================= */
+        function updateGridScaleHint() {
+            const fiveCm = state.cmPerGrid * 5;
+            gridScaleHint.textContent = `加粗格線 = 每 5 格 (${fiveCm} cm)`;
+            gridScaleBadge.classList.toggle('hidden', state.gridType === 'none');
+        }
+
+        function drawGrid(targetCtx, w, h) {
+            if (state.gridType === 'none') return;
+            targetCtx.save();
+
+            if (state.gridType === 'line') {
+                // 1) 一般冰藍色細格線
+                targetCtx.strokeStyle = '#E4EEF8';
+                targetCtx.lineWidth = 1;
+                targetCtx.beginPath();
+                for (let col = 0, x = 0; x <= w; col++, x += GRID_SIZE) {
+                    if (col % 5 === 0) continue;
+                    targetCtx.moveTo(x + 0.5, 0);
+                    targetCtx.lineTo(x + 0.5, h);
+                }
+                for (let row = 0, y = 0; y <= h; row++, y += GRID_SIZE) {
+                    if (row % 5 === 0) continue;
+                    targetCtx.moveTo(0, y + 0.5);
+                    targetCtx.lineTo(w, y + 0.5);
+                }
+                targetCtx.stroke();
+
+                // 2) 每 5 格加粗輔助主線（方便六年級學生快速數 5cm、10cm）
+                targetCtx.strokeStyle = '#B8D2EA';
+                targetCtx.lineWidth = 1.65;
+                targetCtx.beginPath();
+                for (let col = 0, x = 0; x <= w; col++, x += GRID_SIZE) {
+                    if (col % 5 !== 0) continue;
+                    targetCtx.moveTo(x + 0.5, 0);
+                    targetCtx.lineTo(x + 0.5, h);
+                }
+                for (let row = 0, y = 0; y <= h; row++, y += GRID_SIZE) {
+                    if (row % 5 !== 0) continue;
+                    targetCtx.moveTo(0, y + 0.5);
+                    targetCtx.lineTo(w, y + 0.5);
+                }
+                targetCtx.stroke();
+            } else if (state.gridType === 'dot') {
+                for (let col = 0, x = 0; x <= w; col++, x += GRID_SIZE) {
+                    for (let row = 0, y = 0; y <= h; row++, y += GRID_SIZE) {
+                        const isMajor = (col % 5 === 0 && row % 5 === 0);
+                        targetCtx.fillStyle = isMajor ? '#7EB4E2' : '#CBD5E1';
+                        targetCtx.beginPath();
+                        targetCtx.arc(x, y, isMajor ? 2.4 : 1.35, 0, Math.PI * 2);
+                        targetCtx.fill();
+                    }
+                }
+            }
+
+            targetCtx.restore();
+        }
+
+        /* =========================================================
+           9. 離屏畫布布林運算（真實差集挖空 A−B / 交集斜線 A∩B）
+           ========================================================= */
+        let boolCanvas = null;
+        function renderBooleanToOffscreen(w, h, mode) {
+            if (!boolCanvas) boolCanvas = document.createElement('canvas');
+            const bw = Math.max(1, Math.round(w));
+            const bh = Math.max(1, Math.round(h));
+            if (boolCanvas.width !== bw || boolCanvas.height !== bh) {
+                boolCanvas.width = bw;
+                boolCanvas.height = bh;
+            }
+            const bCtx = boolCanvas.getContext('2d');
+            bCtx.clearRect(0, 0, bw, bh);
+
+            const shapeA = state.deductBaseShape;
+            const shapeB = state.deductSubShape;
+            if (!shapeA || !shapeB) return null;
+
+            bCtx.save();
+            bCtx.translate(shapeA.x, shapeA.y);
+            bCtx.rotate((shapeA.angle * Math.PI) / 180);
+            bCtx.scale(shapeA.flipX, shapeA.flipY);
+            shapeA.tracePath(bCtx);
+            bCtx.fillStyle = mode === 'subtract'
+                ? getHatchPattern(bCtx, 'rgba(250, 204, 21, 0.42)', 'rgba(202, 138, 4, 0.92)')
+                : '#000000';
+            bCtx.fill();
+            bCtx.restore();
+
+            bCtx.save();
+            bCtx.globalCompositeOperation = mode === 'subtract' ? 'destination-out' : 'source-in';
+            bCtx.translate(shapeB.x, shapeB.y);
+            bCtx.rotate((shapeB.angle * Math.PI) / 180);
+            bCtx.scale(shapeB.flipX, shapeB.flipY);
+            shapeB.tracePath(bCtx);
+            bCtx.fillStyle = mode === 'subtract'
+                ? '#000000'
+                : getHatchPattern(bCtx, 'rgba(255, 71, 87, 0.38)', 'rgba(225, 29, 72, 0.92)');
+            bCtx.fill();
+            bCtx.restore();
+
+            return boolCanvas;
+        }
+
+        function measureBooleanAreaCm2(mode) {
+            const w = state.canvasSize.w || canvas.width;
+            const h = state.canvasSize.h || canvas.height;
+            const off = renderBooleanToOffscreen(w, h, mode);
+            if (!off) return 0;
+            const bCtx = off.getContext('2d');
+            const imgData = bCtx.getImageData(0, 0, off.width, off.height).data;
+            const step = 2;
+            let hitPixels = 0;
+            for (let y = 0; y < off.height; y += step) {
+                const rowOffset = y * off.width * 4;
+                for (let x = 0; x < off.width; x += step) {
+                    if (imgData[rowOffset + x * 4 + 3] > 20) {
+                        hitPixels++;
+                    }
+                }
+            }
+            const areaPx2 = hitPixels * step * step;
+            const cmPerPx = state.cmPerGrid / GRID_SIZE;
+            return areaPx2 * cmPerPx * cmPerPx;
+        }
+
+        /* =========================================================
+           10. 核心場景渲染 (renderScene & render)
+           ========================================================= */
+        function renderScene(targetCtx, w, h, includeSelection = true) {
+            targetCtx.clearRect(0, 0, w, h);
+            targetCtx.fillStyle = '#FFFFFF';
+            targetCtx.fillRect(0, 0, w, h);
+
+            drawGrid(targetCtx, w, h);
+
+            const hasBoolEffect = state.deductBaseShape && state.deductSubShape && state.booleanMode !== 'none';
+
+            state.shapes.forEach(s => {
+                const prevSelected = state.selectedShape;
+                if (!includeSelection) state.selectedShape = null;
+
+                if (hasBoolEffect && state.booleanMode === 'subtract' && (s === state.deductBaseShape || s === state.deductSubShape)) {
+                    const origOpacity = s.opacity;
+                    s.opacity = s === state.deductBaseShape ? 0.14 : 0.08;
+                    s.draw(targetCtx);
+                    s.opacity = origOpacity;
+                } else {
+                    s.draw(targetCtx);
+                }
+
+                if (!includeSelection) state.selectedShape = prevSelected;
+            });
+
+            if (hasBoolEffect) {
+                const off = renderBooleanToOffscreen(w, h, state.booleanMode);
+                if (off) {
+                    targetCtx.save();
+                    targetCtx.drawImage(off, 0, 0, w, h);
+                    targetCtx.restore();
+
+                    [
+                        { shape: state.deductBaseShape, tag: 'A', color: '#D97706' },
+                        { shape: state.deductSubShape, tag: 'B', color: '#FF4757' }
+                    ].forEach(({ shape, tag, color }) => {
+                        targetCtx.save();
+                        targetCtx.translate(shape.x, shape.y);
+                        targetCtx.rotate((shape.angle * Math.PI) / 180);
+                        targetCtx.scale(shape.flipX, shape.flipY);
+                        shape.tracePath(targetCtx);
+                        targetCtx.strokeStyle = color;
+                        targetCtx.lineWidth = 2.2;
+                        targetCtx.setLineDash([6, 4]);
+                        targetCtx.stroke();
+                        targetCtx.setLineDash([]);
+                        targetCtx.restore();
+                        drawPillLabel(targetCtx, tag, shape.x, shape.y - 18, color);
+                    });
+                }
+            }
+
+            if (state.showLabels) {
+                state.shapes.forEach(s => s.drawLabels(targetCtx));
+            }
+
+            // 手繪筆跡
+            state.strokes.forEach(stroke => {
+                if (!stroke.points || stroke.points.length === 0) return;
+                targetCtx.save();
+                targetCtx.strokeStyle = stroke.color;
+                targetCtx.lineWidth = stroke.width;
+                targetCtx.lineCap = 'round';
+                targetCtx.lineJoin = 'round';
+                targetCtx.beginPath();
+                targetCtx.moveTo(stroke.points[0].x, stroke.points[0].y);
+                for (let i = 1; i < stroke.points.length; i++) {
+                    targetCtx.lineTo(stroke.points[i].x, stroke.points[i].y);
+                }
+                if (stroke.points.length === 1) {
+                    targetCtx.lineTo(stroke.points[0].x + 0.1, stroke.points[0].y + 0.1);
+                }
+                targetCtx.stroke();
+                targetCtx.restore();
+            });
+
+            // 文字標註
+            state.texts.forEach(t => {
+                targetCtx.save();
+                targetCtx.font = '700 16px "Outfit", "Noto Sans TC", sans-serif';
+                targetCtx.fillStyle = t.color || '#182235';
+                targetCtx.textBaseline = 'top';
+                targetCtx.fillText(t.text, t.x, t.y);
+                targetCtx.restore();
+            });
+        }
+
+        function render() {
+            const w = state.canvasSize.w || canvas.width;
+            const h = state.canvasSize.h || canvas.height;
+            renderScene(ctx, w, h, true);
+        }
+
+        /* =========================================================
+           11. 更新右側記分板與底部即時浮條
+           ========================================================= */
+        function updateColorSwatchHighlight(hex) {
+            document.querySelectorAll('.color-swatch').forEach(btn => {
+                const isMatch = btn.getAttribute('data-fill').toLowerCase() === (hex || '').toLowerCase();
+                btn.classList.toggle('selected-swatch', isMatch);
+            });
+        }
+
+        function updateInspector() {
+            const shape = state.selectedShape;
+
+            if (shape) {
+                bottomQuickActions.classList.remove('hidden');
+                bottomQuickActions.classList.add('flex');
+            } else {
+                bottomQuickActions.classList.add('hidden');
+                bottomQuickActions.classList.remove('flex');
+            }
+
+            // 陰影扣除 / 交集視覺演繹結果
+            if (state.deductBaseShape && state.deductSubShape) {
+                const baseArea = state.deductBaseShape.getArea();
+                const subArea = state.deductSubShape.getArea();
+                const diffArea = baseArea - subArea;
+                deductResultBox.classList.remove('hidden');
+
+                let modeSummary = '';
+                if (state.booleanMode === 'subtract') {
+                    const visualArea = measureBooleanAreaCm2('subtract');
+                    modeSummary = `
+                        <div class="text-[#B45309] font-extrabold pt-1 border-t border-amber-100">A − B 公式差值 = ${fmtNum(diffArea)} cm²</div>
+                        <div class="text-slate-600 text-[11px]">實際挖空斜線區 ≈ <b>${fmtNum(visualArea)} cm²</b></div>
+                    `;
+                } else if (state.booleanMode === 'intersect') {
+                    const interArea = measureBooleanAreaCm2('intersect');
+                    modeSummary = `
+                        <div class="text-[#E11D48] font-extrabold pt-1 border-t border-amber-100">交集斜線面積 ≈ ${fmtNum(interArea)} cm²</div>
+                        <div class="text-slate-500 text-[10px]">觀察提示：A + B − 總覆蓋面積</div>
+                    `;
+                } else {
+                    modeSummary = `
+                        <div class="text-[#B45309] font-extrabold pt-1 border-t border-amber-100">A − B 差值 = ${fmtNum(diffArea)} cm²</div>
+                    `;
+                }
+
+                deductResultBox.innerHTML = `
+                    <div>圖形 A（${state.deductBaseShape.getTypeName()}）：<b>${fmtNum(baseArea)} cm²</b></div>
+                    <div>圖形 B（${state.deductSubShape.getTypeName()}）：<b>${fmtNum(subArea)} cm²</b></div>
+                    ${modeSummary}
+                `;
+            } else {
+                deductResultBox.classList.add('hidden');
+            }
+
+            if (!shape) {
+                shapeTypeBadge.textContent = '未選取圖形';
+                metricRadius.innerHTML = `0 <span class="text-xs text-slate-300">cm</span>`;
+                metricAngle.textContent = `0°`;
+                arcFormula.textContent = '請點擊畫布上的圖形檢視算式';
+                areaFormula.textContent = '請點擊畫布上的圖形檢視算式';
+                bottomShapeTag.textContent = '點擊圖形';
+                bottomMetrics.textContent = '半徑: -- | 角度: --';
+                sizeControlBox.classList.add('hidden');
+                updateColorSwatchHighlight('');
+                return;
+            }
+
+            fillColor.value = shape.fillColor;
+            strokeColor.value = shape.strokeColor;
+            document.getElementById('fillColorText').textContent = shape.fillColor;
+            document.getElementById('strokeColorText').textContent = shape.strokeColor;
+            updateColorSwatchHighlight(shape.fillColor);
+
+            opacityRange.value = Math.round(shape.opacity * 100);
+            opacityVal.textContent = `${Math.round(shape.opacity * 100)}%`;
+            const normAngle = ((shape.angle % 360) + 360) % 360;
+            angleRange.value = normAngle;
+            angleVal.textContent = `${normAngle}°`;
+
+            sizeControlBox.classList.remove('hidden');
+            if (shape.type === 'circle') {
+                radiusControl.classList.remove('hidden');
+                sectorAngleControl.classList.add('hidden');
+                rectSizeControl.classList.add('hidden');
+                radiusRange.value = shape.radius;
+                radiusVal.textContent = `${fmtNum(pxToCm(shape.radius))} cm`;
+            } else if (shape.type === 'square' || shape.type === 'rect') {
+                radiusControl.classList.add('hidden');
+                sectorAngleControl.classList.add('hidden');
+                rectSizeControl.classList.remove('hidden');
+                widthRange.value = shape.width;
+                widthVal.textContent = `${fmtNum(pxToCm(shape.width))} cm`;
+                heightRange.value = shape.height;
+                heightVal.textContent = `${fmtNum(pxToCm(shape.height))} cm`;
+                heightControlRow.classList.toggle('hidden', shape.type === 'square');
+            } else {
+                radiusControl.classList.remove('hidden');
+                sectorAngleControl.classList.remove('hidden');
+                rectSizeControl.classList.add('hidden');
+                radiusRange.value = shape.radius;
+                radiusVal.textContent = `${fmtNum(pxToCm(shape.radius))} cm`;
+                sectorAngleRange.value = shape.sectorAngle;
+                sectorAngleVal.textContent = `${shape.sectorAngle}°`;
+            }
+
+            const piText = state.usePiValue ? '3.14' : 'π';
+            shapeTypeBadge.textContent = shape.getTypeName();
+
+            if (shape.type === 'square' || shape.type === 'rect') {
+                const wCm = fmtNum(pxToCm(shape.width));
+                const hCm = fmtNum(pxToCm(shape.height));
+                const perimStr = `${fmtNum(shape.getArcLength())} cm`;
+                const areaStr = `${fmtNum(shape.getArea())} cm²`;
+                metricRadius.innerHTML = `${wCm}×${hCm} <span class="text-xs text-slate-300">cm</span>`;
+                metricAngle.textContent = `90°`;
+                arcFormula.textContent = `周長 = (${wCm} + ${hCm}) × 2 = ${perimStr}`;
+                areaFormula.textContent = `面積 = ${wCm} × ${hCm} = ${areaStr}`;
+                bottomShapeTag.textContent = shape.getTypeName();
+                bottomMetrics.textContent = `${wCm}×${hCm} cm  |  面積 ${areaStr}`;
+            } else if (shape.type === 'circle') {
+                const rCm = fmtNum(pxToCm(shape.radius));
+                const arcAns = state.usePiValue ? `${fmtNum(shape.getArcLength())} cm` : `${fmtNum(shape.getArcPiCoeff())}π cm`;
+                const areaAns = state.usePiValue ? `${fmtNum(shape.getArea())} cm²` : `${fmtNum(shape.getAreaPiCoeff())}π cm²`;
+                metricRadius.innerHTML = `${rCm} <span class="text-xs text-slate-300">cm</span>`;
+                metricAngle.textContent = `360°`;
+                arcFormula.textContent = `圓周 = 2 × ${rCm} × ${piText} = ${arcAns}`;
+                areaFormula.textContent = `面積 = ${rCm} × ${rCm} × ${piText} = ${areaAns}`;
+                bottomShapeTag.textContent = shape.getTypeName();
+                bottomMetrics.textContent = `半徑 ${rCm} cm  |  面積 ${areaAns}`;
+            } else {
+                const rCm = fmtNum(pxToCm(shape.radius));
+                const arcAns = state.usePiValue ? `${fmtNum(shape.getArcLength())} cm` : `${fmtNum(shape.getArcPiCoeff())}π cm`;
+                const areaAns = state.usePiValue ? `${fmtNum(shape.getArea())} cm²` : `${fmtNum(shape.getAreaPiCoeff())}π cm²`;
+                metricRadius.innerHTML = `${rCm} <span class="text-xs text-slate-300">cm</span>`;
+                metricAngle.textContent = `${shape.sectorAngle}°`;
+                arcFormula.textContent = `弧長 = 2 × ${rCm} × ${piText} × (${shape.sectorAngle}/360) = ${arcAns}`;
+                areaFormula.textContent = `面積 = ${rCm} × ${rCm} × ${piText} × (${shape.sectorAngle}/360) = ${areaAns}`;
+                bottomShapeTag.textContent = shape.getTypeName();
+                bottomMetrics.textContent = `r = ${rCm}cm・θ = ${shape.sectorAngle}°  |  面積 ${areaAns}`;
+            }
+        }
+
+        /* =========================================================
+           12. Switch 膠囊開關狀態樣式同步
+           ========================================================= */
+        function updateLabelToggleUI() {
+            labelToggleText.textContent = state.showLabels ? '標籤 ON' : '標籤 OFF';
+            labelToggleBtn.className = state.showLabels
+                ? 'btn-tactile bg-[#00B4F0] text-white rounded-full px-3 py-1.5 text-xs font-extrabold flex items-center gap-1.5 cursor-pointer'
+                : 'btn-tactile bg-[#F2F6FA] text-slate-500 border border-slate-200 rounded-full px-3 py-1.5 text-xs font-bold flex items-center gap-1.5 cursor-pointer';
+        }
+
+        function updateSnapToggleUI() {
+            snapLabel.textContent = state.snapEnabled ? '磁吸 ON' : '磁吸 OFF';
+            snapToggleBtn.className = state.snapEnabled
+                ? 'btn-tactile bg-[#22C55E] text-white rounded-full px-3 py-1.5 text-xs font-extrabold flex items-center gap-1.5 cursor-pointer'
+                : 'btn-tactile bg-[#F2F6FA] text-slate-500 border border-slate-200 rounded-full px-3 py-1.5 text-xs font-bold flex items-center gap-1.5 cursor-pointer';
+        }
+
+        function updateSoundToggleUI() {
+            soundLabel.textContent = state.soundEnabled ? '音效 ON' : '音效 OFF';
+            soundIcon.className = state.soundEnabled
+                ? 'fa-solid fa-volume-high text-[11px]'
+                : 'fa-solid fa-volume-xmark text-[11px]';
+            soundToggleBtn.className = state.soundEnabled
+                ? 'btn-tactile bg-[#84CC16] text-white rounded-full px-3 py-1.5 text-xs font-extrabold flex items-center gap-1.5 cursor-pointer'
+                : 'btn-tactile bg-[#F2F6FA] text-slate-500 border border-slate-200 rounded-full px-3 py-1.5 text-xs font-bold flex items-center gap-1.5 cursor-pointer';
+        }
+
+        function updateBooleanModeUI() {
+            document.querySelectorAll('.bool-mode-btn').forEach(btn => {
+                const isActive = btn.getAttribute('data-bool') === state.booleanMode;
+                btn.className = isActive
+                    ? 'bool-mode-btn btn-tactile bg-[#FF8A00] text-white border border-[#EA580C] py-1.5 rounded-xl text-[11px] font-extrabold cursor-pointer'
+                    : 'bool-mode-btn btn-tactile bg-white hover:bg-amber-100 text-[#92400E] border border-amber-300 py-1.5 rounded-xl text-[11px] font-bold cursor-pointer';
+            });
+        }
+
+        /* =========================================================
+           13. 經典題型預設範本（對齊 5 格輔助線與 Switch 活力色）
+           ========================================================= */
+        function loadTemplate(key, silent = false) {
+            const cw = state.canvasSize.w || canvas.width;
+            const ch = state.canvasSize.h || canvas.height;
+            // 對齊每 5 格主線或整數格點，方便學生數格子
+            const cx = Math.round((cw / 2) / GRID_SIZE) * GRID_SIZE;
+            const cy = Math.round((ch / 2) / GRID_SIZE) * GRID_SIZE;
+
+            state.shapes = [];
+            state.strokes = [];
+            state.texts = [];
+            state.deductBaseShape = null;
+            state.deductSubShape = null;
+            state.booleanMode = 'none';
+
+            if (key === 'leaf') {
+                const r = 120; // 剛好 5 格 (5 cm)
+                const sq = new Shape('square', cx, cy, { width: r, height: r, fillColor: '#CBD5E1', strokeColor: '#475569', opacity: 0.35 });
+                const s1 = new Shape('sector90', cx - r / 2, cy + r / 2, { radius: r, angle: 270, fillColor: '#00B4F0', strokeColor: '#0284C7', opacity: 0.48 });
+                const s2 = new Shape('sector90', cx + r / 2, cy - r / 2, { radius: r, angle: 90, fillColor: '#84CC16', strokeColor: '#4D7C0F', opacity: 0.48 });
+                state.shapes.push(sq, s1, s2);
+                state.deductBaseShape = s1;
+                state.deductSubShape = s2;
+                state.booleanMode = 'intersect';
+                state.texts.push({ text: '葉片形陰影（兩 90° 扇形交集）', x: cx - 118, y: cy - r / 2 - 42, color: '#182235' });
+            } else if (key === 'squareCircle') {
+                const r = 72; // 3 格
+                const sq = new Shape('square', cx, cy, { width: r * 2, height: r * 2, fillColor: '#FACC15', strokeColor: '#CA8A04', opacity: 0.55 });
+                const cir = new Shape('circle', cx, cy, { radius: r, fillColor: '#00B4F0', strokeColor: '#0284C7', opacity: 0.65 });
+                state.shapes.push(sq, cir);
+                state.deductBaseShape = sq;
+                state.deductSubShape = cir;
+                state.booleanMode = 'subtract';
+                state.texts.push({ text: '外方內圓（正方形 − 圓形）', x: cx - 102, y: cy - r - 42, color: '#182235' });
+            } else if (key === 'track') {
+                const r = 48; // 2 格
+                const w = 120; // 5 格
+                state.shapes.push(new Shape('rect', cx, cy, { width: w, height: r * 2, fillColor: '#84CC16', strokeColor: '#4D7C0F', opacity: 0.55 }));
+                state.shapes.push(new Shape('sector180', cx - w / 2, cy, { radius: r, angle: 90, fillColor: '#00B4F0', strokeColor: '#0284C7', opacity: 0.68 }));
+                state.shapes.push(new Shape('sector180', cx + w / 2, cy, { radius: r, angle: 270, fillColor: '#00B4F0', strokeColor: '#0284C7', opacity: 0.68 }));
+                state.texts.push({ text: '操場跑道形（兩半圓 = 1圓）', x: cx - 98, y: cy - r - 42, color: '#182235' });
+            } else if (key === 'taiji') {
+                const r = 72; // 3 格
+                state.shapes.push(new Shape('sector180', cx, cy, { radius: r, angle: 180, fillColor: '#00B4F0', strokeColor: '#0284C7', opacity: 0.68 }));
+                state.shapes.push(new Shape('sector180', cx, cy, { radius: r, angle: 0, fillColor: '#FF8A00', strokeColor: '#C2410C', opacity: 0.68 }));
+                state.texts.push({ text: '雙半圓拼合演繹', x: cx - 56, y: cy - r - 42, color: '#182235' });
+            }
+
+            state.selectedShape = state.shapes[0] || null;
+            updateBooleanModeUI();
+            saveHistory();
+            updateInspector();
+            render();
+            if (!silent) {
+                SoundFX.chime();
+                showToast('已載入經典題型範本');
+            }
+        }
+
+        /* =========================================================
+           14. 座標換算、磁吸對齊與橡皮擦
+           ========================================================= */
+        function getCanvasPoint(e) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = e.touches && e.touches.length > 0 ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches && e.touches.length > 0 ? e.touches[0].clientY : e.clientY;
+            return {
+                x: clientX - rect.left,
+                y: clientY - rect.top
+            };
+        }
+
+        function getSnapPoint(rawX, rawY) {
+            if (!state.snapEnabled) {
+                return { x: rawX, y: rawY, snapped: false, key: '' };
+            }
+            const snapDist = 10;
+            for (const other of state.shapes) {
+                if (other === state.dragTarget) continue;
+                if (Math.hypot(rawX - other.x, rawY - other.y) <= snapDist) {
+                    return { x: other.x, y: other.y, snapped: true, key: `shape-${other.id}` };
+                }
+            }
+            const halfGrid = GRID_SIZE / 2;
+            const gx = Math.round(rawX / halfGrid) * halfGrid;
+            const gy = Math.round(rawY / halfGrid) * halfGrid;
+            let sx = rawX;
+            let sy = rawY;
+            let snapped = false;
+            if (Math.abs(rawX - gx) <= 7) { sx = gx; snapped = true; }
+            if (Math.abs(rawY - gy) <= 7) { sy = gy; snapped = true; }
+            return { x: sx, y: sy, snapped, key: snapped ? `grid-${sx}-${sy}` : '' };
+        }
+
+        function eraseAtPoint(x, y) {
+            const strokeRadius = 18;
+            const textRadius = 28;
+            let changed = false;
+
+            const prevStrokeLen = state.strokes.length;
+            state.strokes = state.strokes.filter(stroke => {
+                return !stroke.points.some(pt => Math.hypot(pt.x - x, pt.y - y) <= strokeRadius);
+            });
+            if (state.strokes.length !== prevStrokeLen) changed = true;
+
+            const prevTextLen = state.texts.length;
+            state.texts = state.texts.filter(t => {
+                ctx.save();
+                ctx.font = '700 16px "Outfit", "Noto Sans TC", sans-serif';
+                const tw = ctx.measureText(t.text).width;
+                ctx.restore();
+                const inBox = x >= t.x - textRadius && x <= t.x + tw + textRadius &&
+                              y >= t.y - textRadius && y <= t.y + 20 + textRadius;
+                return !inBox;
+            });
+            if (state.texts.length !== prevTextLen) changed = true;
+
+            if (changed) {
+                state.erasedSomething = true;
+                SoundFX.delete();
+                render();
+            }
+        }
+
+        /* =========================================================
+           15. 畫布 Pointer 事件（相容滑鼠、平板觸控與手寫筆）
+           ========================================================= */
+        function handlePointerDown(e) {
+            if (e.pointerId !== undefined && canvas.setPointerCapture) {
+                try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+            }
+            const pt = getCanvasPoint(e);
+
+            if (state.tool === 'select') {
+                if (state.selectedShape && state.selectedShape.hitTestRotateHandle(pt.x, pt.y)) {
+                    state.isRotating = true;
+                    state.isDragging = true;
+                    state.dragMoved = false;
+                    state.dragTarget = state.selectedShape;
+                    state.lastSnapKey = '';
+                    SoundFX.pop();
+                    return;
+                }
+
+                let clickedShape = null;
+                for (let i = state.shapes.length - 1; i >= 0; i--) {
+                    if (state.shapes[i].contains(pt.x, pt.y)) {
+                        clickedShape = state.shapes[i];
+                        break;
+                    }
+                }
+                if (clickedShape && clickedShape !== state.selectedShape) {
+                    SoundFX.pop();
+                }
+                state.selectedShape = clickedShape;
+                if (clickedShape) {
+                    state.isDragging = true;
+                    state.dragMoved = false;
+                    state.dragTarget = clickedShape;
+                    state.lastSnapKey = '';
+                    state.dragOffset = { x: pt.x - clickedShape.x, y: pt.y - clickedShape.y };
+                }
+                updateInspector();
+                render();
+            } else if (state.tool === 'pen') {
+                state.isDragging = true;
+                state.currentStroke = {
+                    color: penColor.value,
+                    width: parseInt(penWidth.value, 10),
+                    points: [{ x: pt.x, y: pt.y }]
+                };
+                state.strokes.push(state.currentStroke);
+                render();
+            } else if (state.tool === 'text') {
+                state.pendingTextPoint = pt;
+                textModalInput.value = '';
+                textInputModal.classList.remove('hidden');
+                SoundFX.pop();
+                setTimeout(() => textModalInput.focus(), 50);
+            } else if (state.tool === 'eraser') {
+                state.isDragging = true;
+                state.erasedSomething = false;
+                eraseAtPoint(pt.x, pt.y);
+            }
+        }
+
+        function handlePointerMove(e) {
+            if (!state.isDragging) return;
+            const pt = getCanvasPoint(e);
+
+            if (state.tool === 'select' && state.dragTarget) {
+                if (state.isRotating) {
+                    let deg = Math.round((Math.atan2(pt.y - state.dragTarget.y, pt.x - state.dragTarget.x) * 180) / Math.PI + 90);
+                    deg = (deg + 360) % 360;
+                    if (state.snapEnabled) {
+                        const snappedDeg = Math.round(deg / 15) * 15;
+                        if (Math.abs(deg - snappedDeg) <= 5) {
+                            deg = snappedDeg % 360;
+                            const snapKey = `rot-${deg}`;
+                            if (state.lastSnapKey !== snapKey) {
+                                state.lastSnapKey = snapKey;
+                                SoundFX.snap();
+                            }
+                        }
+                    }
+                    if (state.dragTarget.angle !== deg) {
+                        state.dragMoved = true;
+                        state.dragTarget.angle = deg;
+                        updateInspector();
+                        render();
+                    }
+                    return;
+                }
+
+                const rawX = pt.x - state.dragOffset.x;
+                const rawY = pt.y - state.dragOffset.y;
+                const snap = getSnapPoint(rawX, rawY);
+                if (state.dragTarget.x !== snap.x || state.dragTarget.y !== snap.y) {
+                    state.dragMoved = true;
+                }
+                state.dragTarget.x = snap.x;
+                state.dragTarget.y = snap.y;
+
+                if (snap.snapped && snap.key && snap.key !== state.lastSnapKey) {
+                    state.lastSnapKey = snap.key;
+                    SoundFX.snap();
+                } else if (!snap.snapped) {
+                    state.lastSnapKey = '';
+                }
+
+                snapIndicator.classList.toggle('hidden', !snap.snapped);
+                updateInspector();
+                render();
+            } else if (state.tool === 'pen' && state.currentStroke) {
+                state.currentStroke.points.push({ x: pt.x, y: pt.y });
+                render();
+            } else if (state.tool === 'eraser') {
+                eraseAtPoint(pt.x, pt.y);
+            }
+        }
+
+        function handlePointerUp(e) {
+            if (e && e.pointerId !== undefined && canvas.releasePointerCapture) {
+                try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+            }
+            if (state.isDragging) {
+                if ((state.tool === 'select' && state.dragMoved) ||
+                    (state.tool === 'pen' && state.currentStroke) ||
+                    (state.tool === 'eraser' && state.erasedSomething)) {
+                    saveHistory();
+                }
+            }
+            state.isDragging = false;
+            state.isRotating = false;
+            state.dragMoved = false;
+            state.dragTarget = null;
+            state.currentStroke = null;
+            state.erasedSomething = false;
+            state.lastSnapKey = '';
+            snapIndicator.classList.add('hidden');
+        }
+
+        canvas.addEventListener('pointerdown', handlePointerDown);
+        canvas.addEventListener('pointermove', handlePointerMove);
+        canvas.addEventListener('pointerup', handlePointerUp);
+        canvas.addEventListener('pointercancel', handlePointerUp);
+
+        /* =========================================================
+           16. 工具列、選單與控制項事件監聽
+           ========================================================= */
+        addShapeMenuBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            SoundFX.pop();
+            shapePopover.classList.toggle('hidden');
+            templateMenu.classList.add('hidden');
+        });
+
+        document.querySelectorAll('.add-shape-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const type = e.currentTarget.getAttribute('data-add');
+                const cw = state.canvasSize.w || canvas.width;
+                const ch = state.canvasSize.h || canvas.height;
+                const cx = Math.round((cw / 2) / GRID_SIZE) * GRID_SIZE;
+                const cy = Math.round((ch / 2) / GRID_SIZE) * GRID_SIZE;
+                const newShape = new Shape(type, cx, cy);
+                state.shapes.push(newShape);
+                state.selectedShape = newShape;
+                shapePopover.classList.add('hidden');
+                SoundFX.pop();
+                saveHistory();
+                updateInspector();
+                render();
+            });
+        });
+
+        [toolSelect, toolPen, toolText, toolEraser].forEach(btn => {
+            btn.addEventListener('click', () => {
+                [toolSelect, toolPen, toolText, toolEraser].forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                if (btn === toolSelect) state.tool = 'select';
+                else if (btn === toolPen) state.tool = 'pen';
+                else if (btn === toolText) state.tool = 'text';
+                else if (btn === toolEraser) state.tool = 'eraser';
+
+                SoundFX.pop();
+                drawingOptions.classList.toggle('hidden', state.tool !== 'pen' && state.tool !== 'eraser');
+            });
+        });
+
+        penWidth.addEventListener('input', (e) => {
+            penWidthVal.textContent = `${e.target.value} px`;
+        });
+
+        gridSelect.addEventListener('change', (e) => {
+            state.gridType = e.target.value;
+            updateGridScaleHint();
+            SoundFX.pop();
+            render();
+        });
+
+        scaleSelect.addEventListener('change', (e) => {
+            state.cmPerGrid = parseInt(e.target.value, 10) || 1;
+            updateGridScaleHint();
+            updateInspector();
+            saveHistory();
+            render();
+            SoundFX.pop();
+            showToast(`比例尺已切換為 1 格 = ${state.cmPerGrid} cm`);
+        });
+
+        labelToggleBtn.addEventListener('click', () => {
+            state.showLabels = !state.showLabels;
+            updateLabelToggleUI();
+            SoundFX.toggle(state.showLabels);
+            saveHistory();
+            render();
+            showToast(state.showLabels ? '已開啟圖形公分與角度標籤' : '已隱藏圖形標籤');
+        });
+
+        snapToggleBtn.addEventListener('click', () => {
+            state.snapEnabled = !state.snapEnabled;
+            updateSnapToggleUI();
+            SoundFX.toggle(state.snapEnabled);
+            showToast(state.snapEnabled ? '已開啟自動磁吸對齊' : '已關閉自動磁吸對齊');
+        });
+
+        piToggleBtn.addEventListener('click', () => {
+            state.usePiValue = !state.usePiValue;
+            piToggleBtn.textContent = state.usePiValue ? 'π = 3.14' : 'π = 符號';
+            SoundFX.pop();
+            updateInspector();
+        });
+
+        soundToggleBtn.addEventListener('click', () => {
+            state.soundEnabled = !state.soundEnabled;
+            updateSoundToggleUI();
+            if (state.soundEnabled) {
+                SoundFX.chime();
+                showToast('已開啟 Switch 清脆互動音效');
+            } else {
+                showToast('已靜音（適合全班同步操作）');
+            }
+        });
+
+        toggleDrawerBtn.addEventListener('click', () => {
+            SoundFX.pop();
+            rightDrawer.classList.toggle('hidden');
+            requestAnimationFrame(resizeCanvas);
+        });
+        closeDrawerBtn.addEventListener('click', () => {
+            SoundFX.pop();
+            rightDrawer.classList.add('hidden');
+            requestAnimationFrame(resizeCanvas);
+        });
+        if (typeof ResizeObserver !== 'undefined') {
+            new ResizeObserver(() => resizeCanvas()).observe(canvasContainer);
+        }
+
+        undoBtn.addEventListener('click', undo);
+        redoBtn.addEventListener('click', redo);
+        duplicateShapeBtn.addEventListener('click', duplicateSelectedShape);
+        deleteShapeBtn.addEventListener('click', deleteSelectedShape);
+        quickDuplicateBtn.addEventListener('click', duplicateSelectedShape);
+        quickDeleteBtn.addEventListener('click', deleteSelectedShape);
+
+        window.addEventListener('keydown', (e) => {
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+                e.preventDefault();
+                if (e.shiftKey) redo(); else undo();
+            } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+                e.preventDefault();
+                redo();
+            } else if ((e.key === 'Delete' || e.key === 'Backspace') && state.selectedShape) {
+                e.preventDefault();
+                deleteSelectedShape();
+            }
+        });
+
+        // 文字標註 Modal
+        function submitTextModal() {
+            const val = textModalInput.value.trim();
+            if (val && state.pendingTextPoint) {
+                state.texts.push({
+                    text: val,
+                    x: state.pendingTextPoint.x,
+                    y: state.pendingTextPoint.y,
+                    color: penColor.value
+                });
+                SoundFX.pop();
+                saveHistory();
+                render();
+            }
+            textInputModal.classList.add('hidden');
+            state.pendingTextPoint = null;
+        }
+        confirmTextModalBtn.addEventListener('click', submitTextModal);
+        cancelTextModalBtn.addEventListener('click', () => {
+            textInputModal.classList.add('hidden');
+            state.pendingTextPoint = null;
+        });
+        textModalInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') submitTextModal();
+            if (e.key === 'Escape') {
+                textInputModal.classList.add('hidden');
+                state.pendingTextPoint = null;
+            }
+        });
+
+        // 換色與外觀調整
+        document.querySelectorAll('.color-swatch').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                if (!state.selectedShape) { showToast('請先點選要換色的圖形'); return; }
+                const f = e.currentTarget.getAttribute('data-fill');
+                const s = e.currentTarget.getAttribute('data-stroke');
+                state.selectedShape.fillColor = f;
+                state.selectedShape.strokeColor = s;
+                SoundFX.pop();
+                updateInspector();
+                saveHistory();
+                render();
+            });
+        });
+
+        fillColor.addEventListener('input', (e) => {
+            if (state.selectedShape) {
+                state.selectedShape.fillColor = e.target.value;
+                document.getElementById('fillColorText').textContent = e.target.value;
+                updateColorSwatchHighlight(e.target.value);
+                render();
+            }
+        });
+        fillColor.addEventListener('change', () => saveHistory());
+
+        strokeColor.addEventListener('input', (e) => {
+            if (state.selectedShape) {
+                state.selectedShape.strokeColor = e.target.value;
+                document.getElementById('strokeColorText').textContent = e.target.value;
+                render();
+            }
+        });
+        strokeColor.addEventListener('change', () => saveHistory());
+
+        opacityRange.addEventListener('input', (e) => {
+            if (state.selectedShape) {
+                state.selectedShape.opacity = parseInt(e.target.value, 10) / 100;
+                opacityVal.textContent = `${e.target.value}%`;
+                render();
+            }
+        });
+        opacityRange.addEventListener('change', () => saveHistory());
+
+        angleRange.addEventListener('input', (e) => {
+            if (state.selectedShape) {
+                state.selectedShape.angle = parseInt(e.target.value, 10);
+                angleVal.textContent = `${e.target.value}°`;
+                render();
+            }
+        });
+        angleRange.addEventListener('change', () => saveHistory());
+
+        document.querySelectorAll('.quick-rotate-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                if (!state.selectedShape) return;
+                const delta = parseInt(e.currentTarget.getAttribute('data-rotate'), 10);
+                state.selectedShape.angle = (state.selectedShape.angle + delta + 360) % 360;
+                SoundFX.pop();
+                updateInspector();
+                saveHistory();
+                render();
+            });
+        });
+
+        flipHBtn.addEventListener('click', () => {
+            if (!state.selectedShape) { showToast('請先點選要翻轉的圖形'); return; }
+            state.selectedShape.flipX *= -1;
+            SoundFX.pop();
+            saveHistory();
+            render();
+            showToast('已水平翻轉圖形');
+        });
+
+        flipVBtn.addEventListener('click', () => {
+            if (!state.selectedShape) { showToast('請先點選要翻轉的圖形'); return; }
+            state.selectedShape.flipY *= -1;
+            SoundFX.pop();
+            saveHistory();
+            render();
+            showToast('已垂直翻轉圖形');
+        });
+
+        resetAngleBtn.addEventListener('click', () => {
+            if (!state.selectedShape) return;
+            state.selectedShape.angle = 0;
+            state.selectedShape.flipX = 1;
+            state.selectedShape.flipY = 1;
+            SoundFX.pop();
+            updateInspector();
+            saveHistory();
+            render();
+            showToast('已重設旋轉與翻轉狀態');
+        });
+
+        // 尺寸與扇形角度微調
+        function updateRadius(val) {
+            if (!state.selectedShape) return;
+            state.selectedShape.radius = Math.max(24, Math.min(240, val));
+            updateInspector();
+            render();
+        }
+        radiusRange.addEventListener('input', (e) => updateRadius(parseInt(e.target.value, 10)));
+        radiusRange.addEventListener('change', () => saveHistory());
+        radiusDecBtn.addEventListener('click', () => { if (state.selectedShape) { SoundFX.pop(); updateRadius(state.selectedShape.radius - 12); saveHistory(); } });
+        radiusIncBtn.addEventListener('click', () => { if (state.selectedShape) { SoundFX.pop(); updateRadius(state.selectedShape.radius + 12); saveHistory(); } });
+
+        function updateSectorAngle(val) {
+            if (!state.selectedShape) return;
+            state.selectedShape.sectorAngle = Math.max(15, Math.min(345, val));
+            updateInspector();
+            render();
+        }
+        sectorAngleRange.addEventListener('input', (e) => updateSectorAngle(parseInt(e.target.value, 10)));
+        sectorAngleRange.addEventListener('change', () => saveHistory());
+        sectorDecBtn.addEventListener('click', () => { if (state.selectedShape) { SoundFX.pop(); updateSectorAngle(state.selectedShape.sectorAngle - 15); saveHistory(); } });
+        sectorIncBtn.addEventListener('click', () => { if (state.selectedShape) { SoundFX.pop(); updateSectorAngle(state.selectedShape.sectorAngle + 15); saveHistory(); } });
+
+        function updateRectWidth(val) {
+            if (!state.selectedShape) return;
+            const clamped = Math.max(24, Math.min(360, val));
+            state.selectedShape.width = clamped;
+            if (state.selectedShape.type === 'square') state.selectedShape.height = clamped;
+            updateInspector();
+            render();
+        }
+        widthRange.addEventListener('input', (e) => updateRectWidth(parseInt(e.target.value, 10)));
+        widthRange.addEventListener('change', () => saveHistory());
+        widthDecBtn.addEventListener('click', () => { if (state.selectedShape) { SoundFX.pop(); updateRectWidth(state.selectedShape.width - 12); saveHistory(); } });
+        widthIncBtn.addEventListener('click', () => { if (state.selectedShape) { SoundFX.pop(); updateRectWidth(state.selectedShape.width + 12); saveHistory(); } });
+
+        function updateRectHeight(val) {
+            if (!state.selectedShape) return;
+            state.selectedShape.height = Math.max(24, Math.min(360, val));
+            updateInspector();
+            render();
+        }
+        heightRange.addEventListener('input', (e) => updateRectHeight(parseInt(e.target.value, 10)));
+        heightRange.addEventListener('change', () => saveHistory());
+        heightDecBtn.addEventListener('click', () => { if (state.selectedShape) { SoundFX.pop(); updateRectHeight(state.selectedShape.height - 12); saveHistory(); } });
+        heightIncBtn.addEventListener('click', () => { if (state.selectedShape) { SoundFX.pop(); updateRectHeight(state.selectedShape.height + 12); saveHistory(); } });
+
+        // 圖層調整
+        layerFront.addEventListener('click', () => {
+            if (!state.selectedShape) return;
+            const idx = state.shapes.indexOf(state.selectedShape);
+            if (idx > -1) { state.shapes.splice(idx, 1); state.shapes.push(state.selectedShape); SoundFX.pop(); saveHistory(); render(); }
+        });
+        layerBack.addEventListener('click', () => {
+            if (!state.selectedShape) return;
+            const idx = state.shapes.indexOf(state.selectedShape);
+            if (idx > -1) { state.shapes.splice(idx, 1); state.shapes.unshift(state.selectedShape); SoundFX.pop(); saveHistory(); render(); }
+        });
+        layerUp.addEventListener('click', () => {
+            if (!state.selectedShape) return;
+            const idx = state.shapes.indexOf(state.selectedShape);
+            if (idx < state.shapes.length - 1) {
+                [state.shapes[idx], state.shapes[idx + 1]] = [state.shapes[idx + 1], state.shapes[idx]];
+                SoundFX.pop();
+                saveHistory();
+                render();
+            }
+        });
+        layerDown.addEventListener('click', () => {
+            if (!state.selectedShape) return;
+            const idx = state.shapes.indexOf(state.selectedShape);
+            if (idx > 0) {
+                [state.shapes[idx], state.shapes[idx - 1]] = [state.shapes[idx - 1], state.shapes[idx]];
+                SoundFX.pop();
+                saveHistory();
+                render();
+            }
+        });
+
+        // 陰影扣除與交集視覺演繹
+        document.querySelectorAll('.bool-mode-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const mode = e.currentTarget.getAttribute('data-bool');
+                if (mode !== 'none' && (!state.deductBaseShape || !state.deductSubShape)) {
+                    showToast('請先分別設定圖形 A 與圖形 B');
+                    return;
+                }
+                state.booleanMode = mode;
+                SoundFX.pop();
+                updateBooleanModeUI();
+                updateInspector();
+                saveHistory();
+                render();
+            });
+        });
+
+        setBaseShapeBtn.addEventListener('click', () => {
+            if (!state.selectedShape) { showToast('請先點選一個圖形'); return; }
+            state.deductBaseShape = state.selectedShape;
+            SoundFX.pop();
+            updateInspector();
+            saveHistory();
+            render();
+            showToast(`已設「${state.selectedShape.getTypeName()}」為圖形 A`);
+        });
+        setSubShapeBtn.addEventListener('click', () => {
+            if (!state.selectedShape) { showToast('請先點選一個圖形'); return; }
+            state.deductSubShape = state.selectedShape;
+            if (state.deductBaseShape && state.booleanMode === 'none') {
+                state.booleanMode = 'subtract';
+                updateBooleanModeUI();
+            }
+            SoundFX.pop();
+            updateInspector();
+            saveHistory();
+            render();
+            showToast(`已設「${state.selectedShape.getTypeName()}」為圖形 B`);
+        });
+        clearDeductBtn.addEventListener('click', () => {
+            state.deductBaseShape = null;
+            state.deductSubShape = null;
+            state.booleanMode = 'none';
+            SoundFX.delete();
+            updateBooleanModeUI();
+            updateInspector();
+            saveHistory();
+            render();
+            showToast('已清除陰影演繹設定');
+        });
+
+        // 經典題型與清空
+        templateMenuBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            SoundFX.pop();
+            templateMenu.classList.toggle('hidden');
+            shapePopover.classList.add('hidden');
+        });
+        document.querySelectorAll('.template-item').forEach(item => {
+            item.addEventListener('click', (e) => {
+                loadTemplate(e.currentTarget.getAttribute('data-template'));
+                templateMenu.classList.add('hidden');
+            });
+        });
+
+        document.addEventListener('click', () => {
+            shapePopover.classList.add('hidden');
+            templateMenu.classList.add('hidden');
+        });
+
+        clearBtn.addEventListener('click', () => {
+            SoundFX.pop();
+            confirmClearModal.classList.remove('hidden');
+        });
+        cancelClearBtn.addEventListener('click', () => confirmClearModal.classList.add('hidden'));
+        confirmClearBtn.addEventListener('click', () => {
+            state.shapes = [];
+            state.strokes = [];
+            state.texts = [];
+            state.selectedShape = null;
+            state.deductBaseShape = null;
+            state.deductSubShape = null;
+            state.booleanMode = 'none';
+            updateBooleanModeUI();
+            confirmClearModal.classList.add('hidden');
+            SoundFX.delete();
+            saveHistory();
+            updateInspector();
+            render();
+            showToast('已清空畫布');
+        });
+
+        // 分享網址與匯出 PNG
+        function copyTextToClipboard(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            let ok = false;
+            try {
+                ok = document.execCommand('copy');
+            } catch (err) {
+                ok = false;
+            }
+            document.body.removeChild(ta);
+            return ok;
+        }
+
+        shareUrlBtn.addEventListener('click', () => {
+            const payload = btoa(unescape(encodeURIComponent(createSnapshot())));
+            const shareUrl = `${window.location.origin}${window.location.pathname}?scene=${encodeURIComponent(payload)}`;
+            if (copyTextToClipboard(shareUrl)) {
+                SoundFX.chime();
+                showToast('已複製題目分享連結');
+            } else {
+                showToast('連結已產生，請手動複製網址列');
+            }
+        });
+
+        exportPngBtn.addEventListener('click', () => {
+            const w = state.canvasSize.w || canvas.width;
+            const h = state.canvasSize.h || canvas.height;
+            const dpr = state.canvasSize.dpr || 1;
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = Math.round(w * dpr);
+            tempCanvas.height = Math.round(h * dpr);
+            const tCtx = tempCanvas.getContext('2d');
+            tCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            renderScene(tCtx, w, h, false);
+            const link = document.createElement('a');
+            link.download = `歡樂幾何拼接-02-${Date.now()}.png`;
+            link.href = tempCanvas.toDataURL('image/png');
+            link.click();
+            SoundFX.chime();
+            showToast('已匯出高解析度 PNG 圖片');
+        });
+
+        /* =========================================================
+           17. 圓面積公式等積變形動畫（精準齒合 + 64 等分）
+           ========================================================= */
+        let derivationSlices = 8;
+        let derivationPlaying = false;
+        let derivationAnimId = null;
+
+        function renderDerivationAnimation(progress) {
+            dCtx.clearRect(0, 0, derivationCanvas.width, derivationCanvas.height);
+            const cx = derivationCanvas.width / 2;
+            const cy = derivationCanvas.height / 2;
+            const r = 54;
+            const N = derivationSlices;
+            const halfN = N / 2;
+            const dTheta = (2 * Math.PI) / N;
+            const p = progress / 100;
+            const ease = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+
+            const step = 2 * r * Math.sin(dTheta / 2);
+            const sectorHeight = r * Math.cos(dTheta / 2);
+            const totalW = (halfN - 0.5) * step;
+            const startX = cx - totalW / 2;
+
+            // 上半圓（運動電光藍）
+            for (let i = 0; i < halfN; i++) {
+                const initAngle = -Math.PI + (i + 0.5) * dTheta;
+                const targetAngle = -Math.PI / 2;
+                const targetX = startX + i * step;
+                const targetY = cy + sectorHeight / 2;
+
+                const curX = cx + (targetX - cx) * ease;
+                const curY = cy + (targetY - cy) * ease;
+                const curAngle = initAngle + (targetAngle - initAngle) * ease;
+
+                dCtx.save();
+                dCtx.translate(curX, curY);
+                dCtx.rotate(curAngle);
+                dCtx.beginPath();
+                dCtx.moveTo(0, 0);
+                dCtx.arc(0, 0, r, -dTheta / 2, dTheta / 2);
+                dCtx.closePath();
+                dCtx.fillStyle = '#00B4F0';
+                dCtx.fill();
+                dCtx.strokeStyle = '#E0F2FE';
+                dCtx.lineWidth = 1.2;
+                dCtx.stroke();
+                dCtx.restore();
+            }
+
+            // 下半圓（排球陽光黃）
+            for (let j = 0; j < halfN; j++) {
+                const initAngle = Math.PI - (j + 0.5) * dTheta;
+                const targetAngle = Math.PI / 2;
+                const targetX = startX + (j + 0.5) * step;
+                const targetY = cy - sectorHeight / 2;
+
+                const curX = cx + (targetX - cx) * ease;
+                const curY = cy + (targetY - cy) * ease;
+                const curAngle = initAngle + (targetAngle - initAngle) * ease;
+
+                dCtx.save();
+                dCtx.translate(curX, curY);
+                dCtx.rotate(curAngle);
+                dCtx.beginPath();
+                dCtx.moveTo(0, 0);
+                dCtx.arc(0, 0, r, -dTheta / 2, dTheta / 2);
+                dCtx.closePath();
+                dCtx.fillStyle = '#FACC15';
+                dCtx.fill();
+                dCtx.strokeStyle = '#FEF9C3';
+                dCtx.lineWidth = 1.2;
+                dCtx.stroke();
+                dCtx.restore();
+            }
+
+            // 展開達 75% 後浮現青檸綠標示線
+            if (p > 0.75) {
+                const alpha = (p - 0.75) / 0.25;
+                dCtx.save();
+                dCtx.globalAlpha = alpha;
+                dCtx.strokeStyle = '#4ADE80';
+                dCtx.fillStyle = '#4ADE80';
+                dCtx.lineWidth = 1.8;
+                dCtx.setLineDash([4, 3]);
+
+                const leftEdge = startX - step / 2;
+                const rightEdge = startX + (halfN - 0.5) * step;
+                const bottomY = cy + sectorHeight / 2 + 16;
+                dCtx.beginPath();
+                dCtx.moveTo(leftEdge, bottomY);
+                dCtx.lineTo(rightEdge, bottomY);
+                dCtx.stroke();
+
+                const rightGuideX = rightEdge + step / 2 + 12;
+                dCtx.beginPath();
+                dCtx.moveTo(rightGuideX, cy - sectorHeight / 2);
+                dCtx.lineTo(rightGuideX, cy + sectorHeight / 2);
+                dCtx.stroke();
+
+                dCtx.setLineDash([]);
+                dCtx.font = '700 13px "Fredoka", "Outfit", sans-serif';
+                dCtx.textAlign = 'center';
+                dCtx.fillText('底 ≈ π × r', cx, bottomY + 17);
+                dCtx.textAlign = 'left';
+                dCtx.fillText('高 ≈ r', rightGuideX + 6, cy + 4);
+                dCtx.restore();
+            }
+        }
+
+        function setDerivationProgress(val) {
+            const clamped = Math.max(0, Math.min(100, val));
+            derivationSlider.value = clamped;
+            derivationProgressText.textContent = `展開進度：${Math.round(clamped)}%`;
+            renderDerivationAnimation(clamped);
+        }
+
+        function stopDerivationLoop() {
+            derivationPlaying = false;
+            playDerivationBtn.innerHTML = '<i class="fa-solid fa-play"></i> 播放 / 暫停';
+            if (derivationAnimId) cancelAnimationFrame(derivationAnimId);
+        }
+
+        function startDerivationLoop() {
+            derivationPlaying = true;
+            playDerivationBtn.innerHTML = '<i class="fa-solid fa-pause"></i> 暫停';
+            let dir = parseFloat(derivationSlider.value) >= 100 ? -1 : 1;
+            function step() {
+                if (!derivationPlaying) return;
+                let next = parseFloat(derivationSlider.value) + dir * 1.4;
+                if (next >= 100) { next = 100; dir = -1; }
+                else if (next <= 0) { next = 0; dir = 1; }
+                setDerivationProgress(next);
+                derivationAnimId = requestAnimationFrame(step);
+            }
+            derivationAnimId = requestAnimationFrame(step);
+        }
+
+        derivationBtn.addEventListener('click', () => {
+            SoundFX.pop();
+            derivationModal.classList.remove('hidden');
+            setDerivationProgress(parseFloat(derivationSlider.value));
+        });
+        closeDerivationModal.addEventListener('click', () => {
+            stopDerivationLoop();
+            derivationModal.classList.add('hidden');
+        });
+        playDerivationBtn.addEventListener('click', () => {
+            SoundFX.pop();
+            if (derivationPlaying) stopDerivationLoop(); else startDerivationLoop();
+        });
+        derivationSlider.addEventListener('input', (e) => {
+            stopDerivationLoop();
+            setDerivationProgress(parseFloat(e.target.value));
+        });
+        document.querySelectorAll('.slice-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                derivationSlices = parseInt(e.currentTarget.getAttribute('data-slices'), 10);
+                SoundFX.pop();
+                document.querySelectorAll('.slice-btn').forEach(b => {
+                    b.className = 'slice-btn btn-tactile bg-[#F2F6FA] text-[#182235] px-3.5 py-1.5 rounded-full font-score font-bold cursor-pointer';
+                });
+                e.currentTarget.className = 'slice-btn btn-tactile bg-[#00B4F0] text-white px-3.5 py-1.5 rounded-full font-score font-bold cursor-pointer';
+                renderDerivationAnimation(parseFloat(derivationSlider.value));
+            });
+        });
+
+        /* =========================================================
+           18. 應用程式初始化
+           ========================================================= */
+        function initApp() {
+            resizeCanvas();
+            updateGridScaleHint();
+            updateLabelToggleUI();
+            updateSnapToggleUI();
+            updateSoundToggleUI();
+            updateBooleanModeUI();
+
+            const params = new URLSearchParams(window.location.search);
+            const sceneParam = params.get('scene');
+            if (sceneParam) {
+                try {
+                    const decoded = decodeURIComponent(escape(atob(sceneParam)));
+                    restoreSnapshot(decoded);
+                    saveHistory();
+                    return;
+                } catch (err) {
+                    // 忽略無效分享連結參數
+                }
+            }
+            loadTemplate('leaf', true);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        window.onload = initApp;
+    </script>
+</body>
+</html>
