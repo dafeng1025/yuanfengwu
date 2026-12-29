@@ -31,12 +31,12 @@
       background-image: radial-gradient(circle at center, #221538 0%, #080510 100%);
       font-family: 'PingFang TC', 'Microsoft JhengHei', sans-serif;
       touch-action: manipulation;
-      min-height: 100vh;
+      min-height: 100dvh;
       display: flex;
       justify-content: center;
       align-items: center;
       margin: 0;
-      padding: 10px;
+      padding: 6px;
       color: #fff;
       overflow-x: hidden;
     }
@@ -62,15 +62,31 @@
     /* Arcade Cabinet Container */
     .arcade-cabinet {
       background: linear-gradient(135deg, #703816 0%, #3e1b07 50%, #633213 100%);
-      border: 8px solid #a46d38;
+      border: 6px solid #a46d38;
       border-radius: 16px;
       box-shadow: 0 0 35px rgba(0, 0, 0, 0.9), 0 0 15px rgba(255, 215, 0, 0.2);
       width: 100%;
       max-width: 480px;
-      padding: 12px;
+      padding: 10px;
       position: relative;
       overflow: hidden;
+      transition: max-width 0.2s ease;
     }
+
+    /* Multi-Device Adaptive Grid Layout */
+    .cabinet-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      grid-template-areas:
+        "score"
+        "board"
+        "controls";
+      gap: 8px;
+    }
+
+    .area-scoreboard { grid-area: score; }
+    .area-board      { grid-area: board; width: 100%; }
+    .area-controls   { grid-area: controls; min-width: 0; }
 
     /* Cabinet Screws Decoration */
     .screw {
@@ -105,10 +121,49 @@
 
     .led-digits {
       font-family: 'VT323', monospace;
-      font-size: 28px;
+      font-size: clamp(22px, 6vw, 30px);
       color: var(--led-red);
       text-shadow: 0 0 8px #ff0033, 0 0 15px #ff0000;
       letter-spacing: 3px;
+      line-height: 1;
+    }
+
+    /* 24-Grid Matrix Outer Board */
+    .board-matrix {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      grid-template-rows: repeat(7, 1fr);
+      gap: 3px;
+      background: #1a0802;
+      border: 4px solid #8b4513;
+      border-radius: 10px;
+      padding: 4px;
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      margin: 0 auto;
+    }
+
+    /* Grid Cell Item */
+    .grid-cell {
+      background: #fff;
+      border: 1px solid #333;
+      border-radius: 4px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      font-weight: bold;
+      color: #000;
+      font-size: 11px;
+      padding: 1px;
+      overflow: hidden;
+      transition: background-color 0.06s ease;
+    }
+
+    .grid-cell .cell-icon {
+      font-size: clamp(15px, 4.4vw, 24px);
       line-height: 1;
     }
 
@@ -264,11 +319,35 @@
       text-shadow: 0 0 5px #ff0033;
       width: 100%;
       text-align: center;
-      font-size: 18px;
+      font-size: clamp(15px, 4vw, 19px);
       line-height: 1.05;
       border-radius: 3px;
       margin-top: 2px;
       border: 1px solid #441118;
+    }
+
+    /* Arcade Physical Push Buttons */
+    .arcade-btn {
+      background: linear-gradient(to bottom, #ffffff 0%, #e0e0e0 50%, #888888 100%);
+      border: 2px solid #fff;
+      border-radius: 8px;
+      box-shadow: 0 5px 0 #333, 0 7px 9px rgba(0,0,0,0.5);
+      color: #000;
+      font-weight: bold;
+      font-size: clamp(9px, 2.5vw, 11px);
+      padding: 6px 2px;
+      min-height: 40px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.05s ease;
+      position: relative;
+      user-select: none;
+      -webkit-touch-callout: none;
+      line-height: 1.15;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
     }
 
     /* Arcade Physical Push Buttons */
@@ -453,6 +532,112 @@
       background: rgba(0, 0, 0, 0.78);
       backdrop-filter: blur(3px);
     }
+
+    /* Small Mobile Optimization (< 400px) */
+    @media (max-width: 400px) {
+      body { padding: 3px; }
+      .arcade-cabinet {
+        border-width: 4px;
+        padding: 6px;
+        border-radius: 12px;
+      }
+      .retro-window-bar {
+        font-size: 11px;
+        padding: 4px 6px;
+      }
+      .retro-window-bar button {
+        font-size: 9px !important;
+        padding: 2px 4px !important;
+      }
+      .bet-columns-container {
+        gap: 2px;
+        padding: 4px 2px;
+      }
+      .arcade-btn {
+        border-width: 1.5px;
+        border-radius: 6px;
+        min-height: 38px;
+        padding: 4px 1px;
+      }
+    }
+
+    /* Tablet Portrait Optimization (640px - 899px) */
+    @media (min-width: 640px) and (max-width: 899px) {
+      body { padding: 14px; }
+      .arcade-cabinet {
+        max-width: 560px;
+        border-width: 8px;
+        padding: 14px;
+      }
+      .arcade-btn {
+        min-height: 46px;
+        font-size: 12px;
+      }
+    }
+
+    /* Desktop & Tablet Landscape Dual-Column Console (>= 900px) */
+    @media (min-width: 900px) {
+      body { padding: 14px 20px; }
+      .arcade-cabinet {
+        max-width: 960px;
+        border-width: 8px;
+        padding: 14px 16px;
+      }
+      .cabinet-layout {
+        grid-template-columns: minmax(320px, min(460px, calc(100dvh - 110px))) 1fr;
+        grid-template-rows: auto 1fr;
+        grid-template-areas:
+          "board score"
+          "board controls";
+        gap: 10px 16px;
+        align-items: start;
+      }
+      .area-board {
+        align-self: center;
+      }
+      .grid-cell .cell-icon {
+        font-size: 22px;
+      }
+      .led-digits {
+        font-size: 32px;
+      }
+      .arcade-btn {
+        min-height: 48px;
+        font-size: 12px;
+        padding: 6px 3px;
+      }
+      .bet-led-mini {
+        font-size: 20px;
+      }
+    }
+
+    /* Mobile Landscape Compact Side-by-Side Mode */
+    @media (orientation: landscape) and (max-height: 540px) and (min-width: 560px) and (max-width: 899px) {
+      body { padding: 4px 8px; }
+      .arcade-cabinet {
+        max-width: 780px;
+        border-width: 5px;
+        padding: 6px 10px;
+      }
+      .retro-window-bar {
+        margin-bottom: 4px;
+        padding: 3px 6px;
+      }
+      .cabinet-layout {
+        grid-template-columns: minmax(220px, min(44vw, calc(100dvh - 58px))) 1fr;
+        grid-template-rows: auto 1fr;
+        grid-template-areas:
+          "board score"
+          "board controls";
+        gap: 4px 10px;
+        align-items: start;
+      }
+      .led-display-panel { padding: 2px 8px; }
+      .led-digits { font-size: 22px; }
+      .bet-columns-container { margin-top: 4px; padding: 3px; }
+      .history-bar { margin-top: 2px; padding: 2px 5px; }
+      .arcade-btn { min-height: 34px; padding: 3px 1px; font-size: 10px; }
+    }
   </style>
 </head>
 <body>
@@ -483,125 +668,108 @@
       </div>
     </div>
 
-    <!-- Top Scoreboard (WIN & CREDIT LEDs) -->
-    <div class="grid grid-cols-2 gap-3 mb-2 px-2">
-      <div class="led-display-panel w-full">
-        <span class="text-[10px] font-black text-amber-400 tracking-widest mb-0.5">WIN (得分)</span>
-        <div id="winDisplay" class="led-digits">0000</div>
+    <!-- Multi-Device Adaptive Layout Wrapper -->
+    <div class="cabinet-layout">
+
+      <!-- Top Scoreboard (WIN & CREDIT LEDs) -->
+      <div class="area-scoreboard grid grid-cols-2 gap-2.5 sm:gap-3 px-1">
+        <div class="led-display-panel w-full">
+          <span class="text-[10px] font-black text-amber-400 tracking-widest mb-0.5">WIN (得分)</span>
+          <div id="winDisplay" class="led-digits">0000</div>
+        </div>
+        <div class="led-display-panel w-full">
+          <span class="text-[10px] font-black text-amber-400 tracking-widest mb-0.5">CREDIT (點數)</span>
+          <div id="creditDisplay" class="led-digits">0050</div>
+        </div>
       </div>
-      <div class="led-display-panel w-full">
-        <span class="text-[10px] font-black text-amber-400 tracking-widest mb-0.5">CREDIT (點數)</span>
-        <div id="creditDisplay" class="led-digits">0050</div>
+
+      <!-- 24-Grid Perimeter Running Light Board + Center Canvas -->
+      <div class="area-board">
+        <div id="boardMatrix" class="board-matrix">
+          <!-- Central Parody Scene & JP Indicator -->
+          <div class="center-canvas-area">
+            <canvas id="maryCanvas" width="280" height="210" class="w-full h-full object-cover"></canvas>
+
+            <!-- Floating Big Win / Kill 5 Banner -->
+            <div id="winBanner" class="win-banner">JACKPOT!</div>
+
+            <!-- Central JP & Double-Up LED Indicator -->
+            <div class="absolute inset-0 flex flex-col justify-between items-center p-2 pointer-events-none">
+              <!-- JP Title Banner -->
+              <div class="bg-red-600/90 text-yellow-300 font-black px-3 py-0.5 rounded border border-yellow-300 text-xs sm:text-sm shadow-md animate-pulse">
+                胡搞小瑪莉 JP
+              </div>
+
+              <!-- Double-up Gamble LED digit (1-9) -->
+              <div id="gambleBox" class="bg-black/80 border-2 border-red-600 rounded px-3 py-1 shadow-inner flex flex-col items-center">
+                <span class="text-[9px] text-yellow-400 font-bold">比大小 1-9</span>
+                <div id="gambleDigit" class="led-digits text-2xl">0</div>
+              </div>
+
+              <!-- Message Notification Bar -->
+              <div id="statusMessage" class="bg-black/90 text-yellow-300 text-[11px] px-2 py-0.5 rounded border border-amber-500 font-bold text-center w-full truncate">
+                請按下【水果鍵押注】後按【開始】!
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
-    </div>
 
-    <!-- 24-Grid Perimeter Running Light Board + Center Canvas -->
-    <div id="boardMatrix" class="board-matrix">
-      <!-- Central Parody Scene & JP Indicator -->
-      <div class="center-canvas-area">
-        <canvas id="maryCanvas" width="280" height="210" class="w-full h-full object-cover"></canvas>
+      <!-- Controls, History & Betting Section -->
+      <div class="area-controls flex flex-col">
 
-        <!-- Floating Big Win / Kill 5 Banner -->
-        <div id="winBanner" class="win-banner">JACKPOT!</div>
+        <!-- Recent 10 History Road Bar (開獎歷史紀錄列) -->
+        <div class="history-bar">
+          <span class="text-[10px] text-amber-400 font-bold shrink-0 mr-1">開獎紀錄</span>
+          <div id="historyList" class="flex items-center gap-1 overflow-x-auto">
+            <!-- Dynamically injected recent 10 symbols -->
+          </div>
+        </div>
 
-        <!-- Central JP & Double-Up LED Indicator -->
-        <div class="absolute inset-0 flex flex-col justify-between items-center p-2 pointer-events-none">
-          <!-- JP Title Banner -->
-          <div class="bg-red-600/90 text-yellow-300 font-black px-3 py-0.5 rounded border border-yellow-300 text-xs sm:text-sm shadow-md animate-pulse">
-            胡搞小瑪莉 JP
+        <!-- 8 Betting Columns (Odds, Icons, LED Bet Amount) -->
+        <div id="betColumns" class="bet-columns-container">
+          <!-- Dynamically injected 8 fruit betting columns -->
+        </div>
+
+        <!-- Arcade Push Button Control Panel -->
+        <div class="mt-2 bg-black/90 p-2 rounded-lg border-2 border-amber-600 flex flex-col gap-2">
+          <!-- Function Buttons Row (Top) -->
+          <div class="grid grid-cols-7 gap-1">
+            <button id="btnExit" class="arcade-btn btn-exit">離開<br><span class="text-[8px]">(清空)</span></button>
+            <button id="btnWinToCredit" class="arcade-btn btn-win-credit">洗分<br><span class="text-[8px]">(轉存)</span></button>
+            <button id="btnSmall" class="arcade-btn">小<br><span class="text-[9px] text-red-600 font-black">1-4</span></button>
+            <button id="btnAllBet" class="arcade-btn btn-all-bet">全押<br><span class="text-[8px]">(ALL)</span></button>
+            <button id="btnDoubleBet" class="arcade-btn btn-double">雙倍<br><span class="text-[8px]">(x2)</span></button>
+            <button id="btnBig" class="arcade-btn">大<br><span class="text-[9px] text-blue-700 font-black">6-9</span></button>
+            <button id="btnStart" class="arcade-btn btn-start">開始<br><span class="text-[8px]">SPIN</span></button>
           </div>
 
-          <!-- Double-up Gamble LED digit (1-9) -->
-          <div id="gambleBox" class="bg-black/80 border-2 border-red-600 rounded px-3 py-1 shadow-inner flex flex-col items-center">
-            <span class="text-[9px] text-yellow-400 font-bold">比大小 1-9</span>
-            <div id="gambleDigit" class="led-digits text-2xl">0</div>
-          </div>
-
-          <!-- Message Notification Bar -->
-          <div id="statusMessage" class="bg-black/90 text-yellow-300 text-[11px] px-2 py-0.5 rounded border border-amber-500 font-bold text-center w-full truncate">
-            請按下【水果鍵押注】後按【開始】!
+          <!-- 8 Physical Fruit Bet Buttons Row (Bottom) -->
+          <div id="fruitButtonsRow" class="grid grid-cols-8 gap-1">
+            <!-- Dynamically injected 8 fruit push buttons -->
           </div>
         </div>
-      </div>
-    </div>
 
-    <!-- Recent 10 History Road Bar (開獎歷史紀錄列) -->
-    <div class="history-bar">
-      <span class="text-[10px] text-amber-400 font-bold shrink-0 mr-1">開獎紀錄</span>
-      <div id="historyList" class="flex items-center gap-1 overflow-x-auto">
-        <!-- Dynamically injected recent 10 symbols -->
-      </div>
-    </div>
-
-    <!-- 8 Betting Columns (Odds, Icons, LED Bet Amount) -->
-    <div id="betColumns" class="bet-columns-container">
-      <!-- Dynamically injected 8 fruit betting columns -->
-    </div>
-
-    <!-- Arcade Push Button Control Panel -->
-    <div class="mt-2.5 bg-black/90 p-2.5 rounded-lg border-2 border-amber-600 flex flex-col gap-2.5">
-      <!-- Function Buttons Row (Top) -->
-      <div class="grid grid-cols-7 gap-1">
-        <button id="btnExit" class="arcade-btn btn-exit">離開<br><span class="text-[8px]">(清空)</span></button>
-        <button id="btnWinToCredit" class="arcade-btn btn-win-credit">洗分<br><span class="text-[8px]">(轉存)</span></button>
-        <button id="btnSmall" class="arcade-btn">小<br><span class="text-[9px] text-red-600 font-black">1-4</span></button>
-        <button id="btnAllBet" class="arcade-btn btn-all-bet">全押<br><span class="text-[8px]">(ALL)</span></button>
-        <button id="btnDoubleBet" class="arcade-btn btn-double">雙倍<br><span class="text-[8px]">(x2)</span></button>
-        <button id="btnBig" class="arcade-btn">大<br><span class="text-[9px] text-blue-700 font-black">6-9</span></button>
-        <button id="btnStart" class="arcade-btn btn-start">開始<br><span class="text-[8px]">SPIN</span></button>
-      </div>
-
-      <!-- 8 Physical Fruit Bet Buttons Row (Bottom) -->
-      <div id="fruitButtonsRow" class="grid grid-cols-8 gap-1">
-        <!-- Dynamically injected 8 fruit push buttons -->
-      </div>
-    </div>
-
-    <!-- Arcade Utility & Keyboard Shortcut Helper Bar -->
-    <div class="mt-2 flex flex-wrap justify-between items-center gap-1.5 px-1">
-      <div class="flex items-center gap-1.5">
-        <label for="difficultySelect" class="text-[10px] text-amber-300 font-bold">機台：</label>
-        <select id="difficultySelect" class="bg-stone-900 text-yellow-300 text-[10px] font-bold border border-amber-600 rounded px-1.5 py-1 outline-none">
-          <option value="normal">標準隨機</option>
-          <option value="generous">佛心大放送</option>
-          <option value="tight">真實吃分感</option>
-        </select>
-      </div>
-      <div class="flex items-center gap-1.5">
-        <button id="btnAuto" class="bg-teal-600 hover:bg-teal-500 text-white text-[10px] px-2.5 py-1 rounded font-bold shadow border border-teal-300 transition">🔁 AUTO 自動</button>
-        <button id="coinBtn" class="bg-yellow-500 hover:bg-yellow-400 text-black text-[10px] px-2.5 py-1 rounded font-bold shadow border border-yellow-200 transition">🪙 投幣(+10)</button>
-      </div>
-    </div>
-
-    <div class="text-[10px] text-amber-200/70 text-center mt-1.5 px-1">
-      鍵盤: [1-8]押注(可長按連押) | [Q]全押 | [Space]開始/續押 | [C]洗分 | [A/D]大小 | [M]投幣
-    </div>
-  </div>
-
-  <!-- Stats & Achievements Modal -->
-  <div id="statsModal" class="hidden fixed inset-0 z-50 modal-overlay flex justify-center items-center p-4">
-    <div class="bg-slate-900 border-4 border-emerald-500 rounded-xl max-w-sm w-full p-5 text-white shadow-2xl">
-      <h3 class="text-xl font-bold text-emerald-400 mb-3 text-center border-b border-emerald-800 pb-2">📊 個人街機戰績紀錄</h3>
-      <div class="grid grid-cols-2 gap-3 text-sm my-4">
-        <div class="bg-black/60 p-3 rounded border border-slate-700 text-center">
-          <div class="text-slate-400 text-xs">總啟動轉數</div>
-          <div id="statSpins" class="text-xl font-bold text-yellow-400 mt-1">0</div>
+        <!-- Arcade Utility & Keyboard Shortcut Helper Bar -->
+        <div class="mt-2 flex flex-wrap justify-between items-center gap-1.5 px-1">
+          <div class="flex items-center gap-1.5">
+            <label for="difficultySelect" class="text-[10px] text-amber-300 font-bold">機台：</label>
+            <select id="difficultySelect" class="bg-stone-900 text-yellow-300 text-[10px] font-bold border border-amber-600 rounded px-1.5 py-1 outline-none">
+              <option value="normal">標準隨機</option>
+              <option value="generous">佛心大放送</option>
+              <option value="tight">真實吃分感</option>
+            </select>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="btnAuto" class="bg-teal-600 hover:bg-teal-500 text-white text-[10px] px-2.5 py-1 rounded font-bold shadow border border-teal-300 transition">🔁 AUTO 自動</button>
+            <button id="coinBtn" class="bg-yellow-500 hover:bg-yellow-400 text-black text-[10px] px-2.5 py-1 rounded font-bold shadow border border-yellow-200 transition">🪙 投幣(+10)</button>
+          </div>
         </div>
-        <div class="bg-black/60 p-3 rounded border border-slate-700 text-center">
-          <div class="text-slate-400 text-xs">歷史最高點數</div>
-          <div id="statMaxCredit" class="text-xl font-bold text-emerald-400 mt-1">50</div>
+
+        <div class="hidden sm:block text-[10px] text-amber-200/70 text-center mt-1.5 px-1">
+          鍵盤: [1-8]押注(可長按連押) | [Q]全押 | [Space]開始/續押 | [C]洗分 | [A/D]大小 | [M]投幣
         </div>
-        <div class="bg-black/60 p-3 rounded border border-slate-700 text-center">
-          <div class="text-slate-400 text-xs">中 BAR 大獎次數</div>
-          <div id="statBarHits" class="text-xl font-bold text-amber-400 mt-1">0</div>
-        </div>
-        <div class="bg-black/60 p-3 rounded border border-slate-700 text-center">
-          <div class="text-slate-400 text-xs">比大小最高連勝</div>
-          <div id="statGambleStreak" class="text-xl font-bold text-rose-400 mt-1">0</div>
-        </div>
-      </div>
-      <div class="text-center mt-4">
-        <button id="closeStatsBtn" class="bg-emerald-500 hover:bg-emerald-400 text-black font-bold px-6 py-2 rounded-lg">關閉戰績</button>
+
       </div>
     </div>
   </div>
@@ -1273,941 +1441,10 @@
         } else {
           div.innerHTML = `
             <div class="led-bulb"></div>
-            <span class="text-lg sm:text-xl leading-none">${cell.icon}</span>
+            <span class="cell-icon">${cell.icon}</span>
           `;
         }
         board.appendChild(div);
       });
     }
-
-    function initBettingSection() {
-      const betColumns = document.getElementById('betColumns');
-      const fruitButtonsRow = document.getElementById('fruitButtonsRow');
-      if (!betColumns || !fruitButtonsRow) return;
-
-      betColumns.innerHTML = '';
-      fruitButtonsRow.innerHTML = '';
-
-      FRUIT_ITEMS.forEach((item, index) => {
-        // 1. Render Odds & Bet Amount LED Column
-        const col = document.createElement('div');
-        col.className = 'bet-column-item';
-        col.innerHTML = `
-          <div class="multiplier-badge" style="background:${item.badgeColor}">${item.payout}</div>
-          <div class="text-lg leading-none my-1">${item.icon}</div>
-          <div id="bet-led-${item.id}" class="bet-led-mini">00</div>
-        `;
-        betColumns.appendChild(col);
-
-        // 2. Render Bottom Physical Fruit Push Button (支援滑鼠/觸控長按連押)
-        const btn = document.createElement('button');
-        btn.className = 'arcade-btn flex flex-col items-center justify-center py-1.5';
-        btn.innerHTML = `
-          <span class="text-base leading-none pointer-events-none">${item.icon}</span>
-          <span class="text-[9px] mt-0.5 leading-none pointer-events-none">${item.name}</span>
-          <span class="text-[8px] text-gray-500 leading-none mt-0.5 pointer-events-none">[${index + 1}]</span>
-        `;
-
-        let holdDelayTimer = null;
-        let holdRepeatTimer = null;
-
-        const stopHold = () => {
-          if (holdDelayTimer) { clearTimeout(holdDelayTimer); holdDelayTimer = null; }
-          if (holdRepeatTimer) { clearInterval(holdRepeatTimer); holdRepeatTimer = null; }
-          btn.classList.remove('btn-pressed');
-        };
-
-        btn.addEventListener('pointerdown', (e) => {
-          if (e.button !== undefined && e.button !== 0) return;
-          e.preventDefault();
-          stopHold();
-          btn.classList.add('btn-pressed');
-          const ok = addBet(item.id);
-          if (!ok) return;
-          holdDelayTimer = setTimeout(() => {
-            holdRepeatTimer = setInterval(() => {
-              if (!addBet(item.id)) stopHold();
-            }, 85);
-          }, 260);
-        });
-
-        btn.addEventListener('pointerup', stopHold);
-        btn.addEventListener('pointerleave', stopHold);
-        btn.addEventListener('pointercancel', stopHold);
-        btn.addEventListener('contextmenu', (e) => e.preventDefault());
-
-        fruitButtonsRow.appendChild(btn);
-      });
-    }
-
-    // Update active ring light display (支援單燈/多燈/殘影拖尾/待機霓虹)
-    function updateActiveLights(indices, trailIndices = [], mode = 'active') {
-      document.querySelectorAll('.grid-cell').forEach(c => {
-        c.classList.remove('active-light', 'trail-1', 'trail-2', 'idle-light');
-      });
-
-      if (mode === 'idle') {
-        indices.forEach(idx => {
-          const cell = document.getElementById(`grid-cell-${idx}`);
-          if (cell) cell.classList.add('idle-light');
-        });
-        return;
-      }
-
-      if (trailIndices[1] !== undefined) {
-        const t2 = document.getElementById(`grid-cell-${trailIndices[1]}`);
-        if (t2) t2.classList.add('trail-2');
-      }
-      if (trailIndices[0] !== undefined) {
-        const t1 = document.getElementById(`grid-cell-${trailIndices[0]}`);
-        if (t1) t1.classList.add('trail-1');
-      }
-
-      indices.forEach(idx => {
-        const activeCell = document.getElementById(`grid-cell-${idx}`);
-        if (activeCell) {
-          activeCell.classList.add('active-light');
-        }
-      });
-      if (indices.length > 0) {
-        gameState.currentLightIndex = indices[0];
-      }
-    }
-
-    // Idle Neon Carousel Control (待機霓虹輪播)
-    function stopIdleLights() {
-      if (idleResumeTimeout) {
-        clearTimeout(idleResumeTimeout);
-        idleResumeTimeout = null;
-      }
-      if (idleLightInterval) {
-        clearInterval(idleLightInterval);
-        idleLightInterval = null;
-      }
-    }
-
-    function startIdleLights() {
-      stopIdleLights();
-      if (gameState.isSpinning || gameState.isGambling) return;
-      idleLightInterval = setInterval(() => {
-        if (gameState.isSpinning || gameState.isGambling) {
-          stopIdleLights();
-          return;
-        }
-        const a = idleStep % 24;
-        const b = (idleStep + 12) % 24;
-        updateActiveLights([a, b], [], 'idle');
-        idleStep = (idleStep + 1) % 24;
-      }, 280);
-    }
-
-    function scheduleIdleResume(delayMs = 3500) {
-      if (idleResumeTimeout) clearTimeout(idleResumeTimeout);
-      idleResumeTimeout = setTimeout(() => {
-        if (!gameState.isSpinning && !gameState.isGambling && !gameState.isAutoSpin) {
-          startIdleLights();
-        }
-      }, delayMs);
-    }
-
-    // History Road Bar Rendering (開獎歷史紀錄列)
-    function addHistoryRecord(icon, name) {
-      gameState.history.unshift({ icon, name });
-      if (gameState.history.length > 10) {
-        gameState.history = gameState.history.slice(0, 10);
-      }
-      renderHistoryBar();
-    }
-
-    function renderHistoryBar() {
-      const container = document.getElementById('historyList');
-      if (!container) return;
-      if (gameState.history.length === 0) {
-        container.innerHTML = '<span class="text-[10px] text-amber-200/50">尚無紀錄</span>';
-        return;
-      }
-      container.innerHTML = gameState.history.map((rec, i) => `
-        <div class="history-chip ${i === 0 ? 'is-latest' : ''}" title="${rec.name}">${rec.icon}</div>
-      `).join('');
-    }
-
-    // Trigger Cabinet Screen Shake
-    function triggerCabinetShake() {
-      const cabinet = document.getElementById('arcadeCabinet');
-      if (!cabinet) return;
-      cabinet.classList.remove('shake-cabinet');
-      void cabinet.offsetWidth;
-      cabinet.classList.add('shake-cabinet');
-    }
-
-    // Celebratory Flashing Lights Effect
-    function flashCelebrationLights(finalIndices, durationMs = 1200) {
-      let toggle = true;
-      const interval = setInterval(() => {
-        if (toggle) {
-          const allIdx = Array.from({ length: 24 }, (_, i) => i).filter(i => i % 2 === 0);
-          updateActiveLights(allIdx);
-        } else {
-          updateActiveLights(finalIndices);
-        }
-        toggle = !toggle;
-      }, 120);
-
-      setTimeout(() => {
-        clearInterval(interval);
-        updateActiveLights(finalIndices);
-      }, durationMs);
-    }
-
-    // Status Notification Helper
-    function showMessage(msg) {
-      const el = document.getElementById('statusMessage');
-      if (el) el.textContent = msg;
-    }
-
-    // Check Bankruptcy Relief Condition (破產泡麵救濟金)
-    function checkBankruptcy() {
-      const totalBet = Object.values(gameState.bets).reduce((a, b) => a + b, 0);
-      if (
-        gameState.credit === 0 &&
-        gameState.win === 0 &&
-        totalBet === 0 &&
-        !gameState.isSpinning &&
-        !gameState.isGambling
-      ) {
-        stopAutoSpin();
-        const reliefModal = document.getElementById('reliefModal');
-        if (reliefModal && reliefModal.classList.contains('hidden')) {
-          reliefModal.classList.remove('hidden');
-        }
-      }
-    }
-
-    // Update LED Displays (WIN, CREDIT, Bets) & Save Stats
-    function updateDisplays() {
-      document.getElementById('creditDisplay').textContent = String(gameState.credit).padStart(4, '0');
-      document.getElementById('winDisplay').textContent = String(gameState.win).padStart(4, '0');
-
-      FRUIT_ITEMS.forEach(f => {
-        const betLed = document.getElementById(`bet-led-${f.id}`);
-        if (betLed) {
-          betLed.textContent = String(gameState.bets[f.id]).padStart(2, '0');
-        }
-      });
-
-      if (gameState.credit > gameState.stats.maxCredit) {
-        gameState.stats.maxCredit = gameState.credit;
-      }
-
-      try {
-        localStorage.setItem('hu_gao_mary_save_v2', JSON.stringify({
-          credit: gameState.credit,
-          stats: gameState.stats,
-          history: gameState.history,
-          difficulty: gameState.difficulty
-        }));
-      } catch (e) {}
-
-      checkBankruptcy();
-    }
-
-    // ----------------------------------------------------
-    // 7. Betting, AUTO Spin & Looseness Control
-    // ----------------------------------------------------
-    function addBet(fruitId) {
-      if (gameState.isSpinning || gameState.isGambling) return false;
-      soundEngine.startBGM();
-      if (gameState.credit <= 0) {
-        showMessage('點數不足！請點擊【投幣】獲得點數！');
-        soundEngine.playLose();
-        triggerHaptic(60);
-        return false;
-      }
-
-      gameState.credit--;
-      gameState.bets[fruitId]++;
-      soundEngine.playCoin();
-      triggerHaptic(18);
-      updateDisplays();
-      const fruitObj = FRUIT_ITEMS.find(f => f.id === fruitId);
-      showMessage(`押注 【${fruitObj ? fruitObj.name : fruitId}】 +1`);
-      return true;
-    }
-
-    // All Bet (+1 on all 8 fruits)
-    function allBet() {
-      if (gameState.isSpinning || gameState.isGambling) return;
-      soundEngine.startBGM();
-      if (gameState.credit < 8) {
-        showMessage('全押需要至少 8 點 CREDIT！');
-        soundEngine.playLose();
-        triggerHaptic(60);
-        return;
-      }
-      FRUIT_ITEMS.forEach(f => {
-        gameState.credit--;
-        gameState.bets[f.id]++;
-      });
-      soundEngine.playCoin();
-      triggerHaptic(30);
-      updateDisplays();
-      showMessage('🔥 全押成功！8 大水果各 +1 點！');
-    }
-
-    // Double Bet on all current bets
-    function doubleBets() {
-      if (gameState.isSpinning || gameState.isGambling) return;
-      const totalCurrentBet = Object.values(gameState.bets).reduce((a, b) => a + b, 0);
-      if (totalCurrentBet === 0) {
-        showMessage('請先下注後再使用雙倍！');
-        return;
-      }
-      if (gameState.credit < totalCurrentBet) {
-        showMessage('點數不足以進行全額雙倍押注！');
-        soundEngine.playLose();
-        triggerHaptic(60);
-        return;
-      }
-
-      for (const f in gameState.bets) {
-        gameState.credit -= gameState.bets[f];
-        gameState.bets[f] *= 2;
-      }
-      soundEngine.playCoin();
-      triggerHaptic(30);
-      updateDisplays();
-      showMessage('所有押注點數已翻倍！');
-    }
-
-    // Clear Bets
-    function clearBets() {
-      stopAutoSpin();
-      if (gameState.isSpinning || gameState.isGambling) return;
-      const totalBet = Object.values(gameState.bets).reduce((a, b) => a + b, 0);
-      gameState.credit += totalBet;
-      for (const f in gameState.bets) {
-        gameState.bets[f] = 0;
-      }
-      soundEngine.playButton();
-      updateDisplays();
-      showMessage('押注已清空，點數退還。');
-    }
-
-    // AUTO Spin Control (自動連轉)
-    function updateAutoButtonUI() {
-      const btnAuto = document.getElementById('btnAuto');
-      if (!btnAuto) return;
-      if (gameState.isAutoSpin) {
-        btnAuto.classList.add('btn-auto-active');
-        btnAuto.textContent = '⏸ AUTO 停止';
-      } else {
-        btnAuto.classList.remove('btn-auto-active');
-        btnAuto.textContent = '🔁 AUTO 自動';
-      }
-    }
-
-    function stopAutoSpin() {
-      gameState.isAutoSpin = false;
-      if (autoSpinTimer) {
-        clearTimeout(autoSpinTimer);
-        autoSpinTimer = null;
-      }
-      updateAutoButtonUI();
-    }
-
-    function toggleAutoSpin() {
-      soundEngine.startBGM();
-      if (gameState.isAutoSpin) {
-        stopAutoSpin();
-        showMessage('已關閉 AUTO 自動連轉。');
-        scheduleIdleResume(3500);
-        return;
-      }
-      const totalCurrent = Object.values(gameState.bets).reduce((a, b) => a + b, 0);
-      const totalLast = gameState.lastBets ? Object.values(gameState.lastBets).reduce((a, b) => a + b, 0) : 0;
-      if (totalCurrent === 0 && totalLast === 0) {
-        showMessage('請先下注一次水果，再開啟 AUTO 自動連轉！');
-        soundEngine.playLose();
-        return;
-      }
-      gameState.isAutoSpin = true;
-      updateAutoButtonUI();
-      showMessage('🔁 已開啟 AUTO 自動連轉！');
-      if (!gameState.isSpinning && !gameState.isGambling) {
-        runAutoStep();
-      }
-    }
-
-    function runAutoStep() {
-      if (!gameState.isAutoSpin || gameState.isSpinning || gameState.isGambling) return;
-      if (gameState.win > 0) {
-        gameState.credit += gameState.win;
-        gameState.win = 0;
-        updateDisplays();
-      }
-      const totalCurrent = Object.values(gameState.bets).reduce((a, b) => a + b, 0);
-      const totalLast = gameState.lastBets ? Object.values(gameState.lastBets).reduce((a, b) => a + b, 0) : 0;
-      if (totalCurrent === 0 && (totalLast === 0 || gameState.credit < totalLast)) {
-        stopAutoSpin();
-        showMessage('AUTO：點數不足，已自動停止連轉。');
-        checkBankruptcy();
-        return;
-      }
-      startSpin();
-    }
-
-    // Choose Target Index based on Machine Looseness (機台鬆緊度)
-    function chooseTargetIndex() {
-      const mode = gameState.difficulty || 'normal';
-      if (mode === 'normal') {
-        return Math.floor(Math.random() * 24);
-      }
-
-      const bettedIndices = [];
-      const unbettedIndices = [];
-      const cherryIndices = [];
-      RING_LAYOUT.forEach((cell, idx) => {
-        if (cell.fruit === 'cherry') cherryIndices.push(idx);
-        if (cell.fruit !== 'once_more') {
-          if (gameState.bets[cell.fruit] > 0) bettedIndices.push(idx);
-          else unbettedIndices.push(idx);
-        }
-      });
-
-      if (mode === 'generous') {
-        if (Math.random() < 0.22) return Math.random() < 0.5 ? 8 : 20;
-        if (gameState.bets.bar > 0 && Math.random() < 0.12) return 3;
-        if (bettedIndices.length > 0 && Math.random() < 0.65) {
-          return bettedIndices[Math.floor(Math.random() * bettedIndices.length)];
-        }
-        return Math.floor(Math.random() * 24);
-      }
-
-      let idx = Math.floor(Math.random() * 24);
-      const hit = RING_LAYOUT[idx];
-      if (hit.fruit === 'once_more' && Math.random() < 0.65) {
-        return unbettedIndices.length > 0
-          ? unbettedIndices[Math.floor(Math.random() * unbettedIndices.length)]
-          : cherryIndices[Math.floor(Math.random() * cherryIndices.length)];
-      }
-      const fc = FRUIT_ITEMS.find(f => f.id === hit.fruit);
-      if (fc && gameState.bets[fc.id] > 0) {
-        if ((fc.payout >= 15 && Math.random() < 0.72) || (fc.payout >= 5 && Math.random() < 0.45)) {
-          return unbettedIndices.length > 0
-            ? unbettedIndices[Math.floor(Math.random() * unbettedIndices.length)]
-            : cherryIndices[Math.floor(Math.random() * cherryIndices.length)];
-        }
-      }
-      return idx;
-    }
-
-    // Shared Round Finalizer
-    function finalizeRound(historyIcon, historyName, isBigWin = false) {
-      gameState.isSpinning = false;
-      if (historyIcon) {
-        addHistoryRecord(historyIcon, historyName);
-      }
-      for (const f in gameState.bets) gameState.bets[f] = 0;
-      updateDisplays();
-      scheduleIdleResume(3500);
-
-      if (gameState.isAutoSpin) {
-        if (autoSpinTimer) clearTimeout(autoSpinTimer);
-        autoSpinTimer = setTimeout(runAutoStep, isBigWin ? 1850 : 1100);
-      }
-    }
-
-    // Win to Credit (洗分/轉存得分)
-    function winToCredit() {
-      if (gameState.isSpinning) return;
-      if (gameState.win > 0) {
-        gameState.credit += gameState.win;
-        showMessage(`洗分成功！轉存 +${gameState.win} 點入 CREDIT！`);
-        gameState.win = 0;
-        soundEngine.playWinFanfare();
-        updateDisplays();
-      } else {
-        showMessage('目前沒有贏得分數可轉存。');
-      }
-    }
-
-    // ----------------------------------------------------
-    // 8. Main Spin Logic & Deceleration Physics
-    // ----------------------------------------------------
-    function startSpin() {
-      if (gameState.isSpinning || gameState.isGambling) return;
-      soundEngine.startBGM();
-
-      let totalBet = Object.values(gameState.bets).reduce((a, b) => a + b, 0);
-
-      // Repeat Bet feature: if 0 bet now, automatically reuse lastBets if available
-      if (totalBet === 0 && gameState.lastBets) {
-        const lastTotal = Object.values(gameState.lastBets).reduce((a, b) => a + b, 0);
-        if (lastTotal > 0 && gameState.credit >= lastTotal) {
-          for (const f in gameState.lastBets) {
-            gameState.bets[f] = gameState.lastBets[f];
-            gameState.credit -= gameState.lastBets[f];
-          }
-          totalBet = lastTotal;
-          soundEngine.playCoin();
-          updateDisplays();
-          showMessage('🔄 自動續押上一局組合！跑燈啟動！');
-        }
-      }
-
-      if (totalBet === 0) {
-        showMessage('請先下注水果項目！');
-        soundEngine.playLose();
-        return;
-      }
-
-      gameState.lastBets = { ...gameState.bets };
-      gameState.stats.spins++;
-      gameState.stats.currentGambleStreak = 0;
-
-      gameState.isSpinning = true;
-      gameState.isGambling = false;
-      stopIdleLights();
-      document.getElementById('gambleDigit').textContent = '0';
-      if (!document.getElementById('statusMessage').textContent.includes('續押')) {
-        showMessage('跑燈高速旋轉中... 祝您大獎！');
-      }
-
-      const targetIndex = chooseTargetIndex();
-      let currentIndex = gameState.currentLightIndex;
-
-      const totalSteps = 72 + ((targetIndex - currentIndex + 24) % 24);
-      let stepCount = 0;
-      let delay = 28;
-
-      function step() {
-        currentIndex = (currentIndex + 1) % 24;
-        const remaining = totalSteps - stepCount;
-        const trails = [];
-        if (remaining > 3) trails.push((currentIndex - 1 + 24) % 24);
-        if (remaining > 10) trails.push((currentIndex - 2 + 24) % 24);
-        updateActiveLights([currentIndex], trails);
-        stepCount++;
-
-        const pitch = 1 + (stepCount / totalSteps) * 0.5;
-        soundEngine.playTick(pitch);
-
-        if (stepCount < totalSteps) {
-          if (stepCount > totalSteps - 15) {
-            delay += 25;
-          } else if (stepCount > totalSteps - 30) {
-            delay += 10;
-          }
-          setTimeout(step, delay);
-        } else {
-          handleSpinResult(targetIndex);
-        }
-      }
-
-      step();
-    }
-
-    // ----------------------------------------------------
-    // 9. Handle Spin Result & Special Bonus
-    // ----------------------------------------------------
-    function handleSpinResult(hitIndex) {
-      const hitGrid = RING_LAYOUT[hitIndex];
-
-      if (hitGrid.fruit === 'once_more') {
-        const roll = Math.random();
-        if (roll < 0.30) {
-          triggerTrainBonus(hitIndex);
-        } else if (roll < 0.55) {
-          triggerDaSanYuan();
-        } else if (roll < 0.80) {
-          triggerDaSiXi();
-        } else {
-          showMessage('🎁 恭喜中【ONCE MORE】！免費連環送燈！');
-          showFloatingBanner('🎁 連環送燈！');
-          spawnCoinBurst(35, false);
-          soundEngine.playWinFanfare();
-          triggerHaptic([60, 40, 60]);
-          setTimeout(() => triggerBonusSpin(), 1000);
-        }
-        return;
-      }
-
-      const fruitConfig = FRUIT_ITEMS.find(f => f.id === hitGrid.fruit);
-      const betAmount = gameState.bets[hitGrid.fruit] || 0;
-      let isBigWin = false;
-
-      if (betAmount > 0) {
-        const wonScore = betAmount * fruitConfig.payout;
-        gameState.win += wonScore;
-
-        if (hitGrid.fruit === 'bar') {
-          isBigWin = true;
-          gameState.stats.barHits++;
-          showMessage(`🔥 爆款大獎！中 BAR 獲得 ${wonScore} 分！`);
-          showFloatingBanner('🏆 JACKPOT!');
-          spawnCoinBurst(70, true);
-          soundEngine.playJackpot();
-          triggerCabinetShake();
-          triggerHaptic([80, 40, 80, 40, 140]);
-          flashCelebrationLights([hitIndex], 1500);
-        } else {
-          showMessage(`🎉 恭喜中【${fruitConfig.name}】！贏得 ${wonScore} 分！`);
-          soundEngine.playWinFanfare();
-          if (fruitConfig.payout >= 20) {
-            isBigWin = true;
-            showFloatingBanner(`🎉 ${fruitConfig.name} +${wonScore}!`);
-            spawnCoinBurst(45, true);
-            triggerCabinetShake();
-            triggerHaptic([70, 35, 100]);
-            flashCelebrationLights([hitIndex], 1000);
-          } else {
-            spawnCoinBurst(18, false);
-            triggerHaptic([40, 30, 50]);
-          }
-        }
-      } else {
-        showMessage(`停在【${hitGrid.name}】，可惜沒押注中。`);
-        soundEngine.playLose();
-      }
-
-      finalizeRound(hitGrid.icon, hitGrid.name, isBigWin);
-    }
-
-    // Special Event 1: 開火車 (4-Light Train Mode!)
-    function triggerTrainBonus(startIdx) {
-      showMessage('🚂 嗚～嗚～！啟動【開火車模式】4連燈狂飆！');
-      showFloatingBanner('🚂 開火車！');
-      spawnCoinBurst(40, true);
-      soundEngine.playTrainHorn();
-      triggerCabinetShake();
-      triggerHaptic([80, 40, 80, 40, 140]);
-
-      let head = startIdx;
-      const steps = 36 + Math.floor(Math.random() * 24);
-      let count = 0;
-      let delay = 45;
-
-      function trainStep() {
-        head = (head + 1) % 24;
-        const trainIndices = [
-          head,
-          (head - 1 + 24) % 24,
-          (head - 2 + 24) % 24,
-          (head - 3 + 24) % 24
-        ];
-        const cabooseTrail = count < steps - 4 ? [(head - 4 + 24) % 24] : [];
-        updateActiveLights(trainIndices, cabooseTrail);
-        soundEngine.playTick(1.3);
-        count++;
-
-        if (count < steps) {
-          if (count > steps - 12) delay += 22;
-          setTimeout(trainStep, delay);
-        } else {
-          let totalTrainWin = 0;
-          trainIndices.forEach(idx => {
-            const g = RING_LAYOUT[idx];
-            const fc = FRUIT_ITEMS.find(f => f.id === g.fruit);
-            if (fc && gameState.bets[fc.id] > 0) {
-              totalTrainWin += gameState.bets[fc.id] * fc.payout;
-              if (fc.id === 'bar') gameState.stats.barHits++;
-            }
-          });
-
-          gameState.win += totalTrainWin;
-
-          if (totalTrainWin > 0) {
-            showMessage(`🚂 火車到站！4節車廂共贏得 ${totalTrainWin} 分！`);
-            showFloatingBanner(`🚂 贏得 +${totalTrainWin}!`);
-            spawnCoinBurst(65, true);
-            soundEngine.playJackpot();
-            flashCelebrationLights(trainIndices, 1500);
-          } else {
-            showMessage('🚂 火車到站！可惜車廂停靠處沒押中。');
-            soundEngine.playLose();
-          }
-          finalizeRound('🚂', '火車', true);
-        }
-      }
-
-      setTimeout(trainStep, 700);
-    }
-
-    // Special Event 2: 大三元 (Watermelon + Star + 77)
-    function triggerDaSanYuan() {
-      showMessage('🀄 觸發超級大獎【大三元】！西瓜 + 雙星 + 77 全開！');
-      showFloatingBanner('🀄 大三元！');
-      spawnCoinBurst(65, true);
-      soundEngine.playJackpot();
-      triggerCabinetShake();
-      triggerHaptic([80, 40, 80, 40, 140]);
-
-      const targetIndices = [6, 19, 14];
-      flashCelebrationLights(targetIndices, 1400);
-
-      setTimeout(() => {
-        let totalWin = 0;
-        targetIndices.forEach(idx => {
-          const g = RING_LAYOUT[idx];
-          const fc = FRUIT_ITEMS.find(f => f.id === g.fruit);
-          if (fc && gameState.bets[fc.id] > 0) {
-            totalWin += gameState.bets[fc.id] * fc.payout;
-          }
-        });
-        gameState.win += totalWin;
-        showMessage(totalWin > 0 ? `🀄 大三元結算！狂贏 ${totalWin} 分！` : '🀄 大三元開出！可惜未押中這三項。');
-        finalizeRound('🀄', '大三元', true);
-      }, 1500);
-    }
-
-    // Special Event 3: 大四喜 (4 Apples)
-    function triggerDaSiXi() {
-      showMessage('🍎 觸發超級大獎【大四喜】！四顆蘋果全亮！');
-      showFloatingBanner('🍎 大四喜！');
-      spawnCoinBurst(60, true);
-      soundEngine.playJackpot();
-      triggerCabinetShake();
-      triggerHaptic([80, 40, 80, 40, 140]);
-
-      const appleIndices = [4, 9, 15, 18];
-      flashCelebrationLights(appleIndices, 1400);
-
-      setTimeout(() => {
-        const appleBet = gameState.bets['apple'] || 0;
-        const totalWin = appleBet * 5 * 4;
-        gameState.win += totalWin;
-        showMessage(totalWin > 0 ? `🍎 大四喜結算！4顆蘋果共贏 ${totalWin} 分！` : '🍎 大四喜開出！可惜沒有押蘋果。');
-        finalizeRound('🍎', '大四喜', true);
-      }, 1500);
-    }
-
-    // Bonus Free Spin for ONCE MORE
-    function triggerBonusSpin() {
-      const extraHits = Math.floor(Math.random() * 2) + 2;
-      let hitCount = 0;
-      const litList = [];
-
-      function doExtraHit() {
-        let bonusIndex = Math.floor(Math.random() * 24);
-        while (RING_LAYOUT[bonusIndex].fruit === 'once_more') {
-          bonusIndex = (bonusIndex + 1) % 24;
-        }
-        litList.push(bonusIndex);
-        updateActiveLights(litList);
-        soundEngine.playWinFanfare();
-        spawnCoinBurst(18, false);
-
-        const hitGrid = RING_LAYOUT[bonusIndex];
-        const fruitConfig = FRUIT_ITEMS.find(f => f.id === hitGrid.fruit);
-        if (fruitConfig && gameState.bets[fruitConfig.id] > 0) {
-          const wonScore = gameState.bets[fruitConfig.id] * fruitConfig.payout;
-          gameState.win += wonScore;
-          if (fruitConfig.id === 'bar') gameState.stats.barHits++;
-          showMessage(`🎁 送燈停在【${fruitConfig.name}】！加贏 ${wonScore} 分！`);
-        }
-
-        hitCount++;
-        if (hitCount < extraHits) {
-          setTimeout(doExtraHit, 850);
-        } else {
-          finalizeRound('🔄', '送燈', true);
-        }
-      }
-
-      doExtraHit();
-    }
-
-    // ----------------------------------------------------
-    // 10. Double-Up Gamble Mode (比大小 1-4 小 / 6-9 大 / 5 通殺)
-    // ----------------------------------------------------
-    function triggerGambleLoseFlash() {
-      const gambleBox = document.getElementById('gambleBox');
-      if (!gambleBox) return;
-      gambleBox.classList.remove('gamble-lose-flash');
-      void gambleBox.offsetWidth;
-      gambleBox.classList.add('gamble-lose-flash');
-    }
-
-    function gamble(choice) {
-      if (gameState.isSpinning || gameState.isGambling) return;
-      if (gameState.win <= 0) {
-        showMessage('必須有 WIN 分數才能進行比大小！');
-        soundEngine.playLose();
-        return;
-      }
-
-      stopAutoSpin();
-      stopIdleLights();
-      gameState.isGambling = true;
-      showMessage(`比大小開啟！已押【${choice === 'small' ? '小 1-4' : '大 6-9'}】...`);
-
-      let jumps = 0;
-      const totalJumps = 20;
-
-      const timer = setInterval(() => {
-        const randomNum = Math.floor(Math.random() * 9) + 1;
-        document.getElementById('gambleDigit').textContent = randomNum;
-        soundEngine.playGambleBeep();
-        jumps++;
-
-        if (jumps >= totalJumps) {
-          clearInterval(timer);
-          const finalNum = Math.floor(Math.random() * 9) + 1;
-          document.getElementById('gambleDigit').textContent = finalNum;
-
-          const isSmall = finalNum >= 1 && finalNum <= 4;
-          const isBig = finalNum >= 6 && finalNum <= 9;
-          const isWin = (choice === 'small' && isSmall) || (choice === 'big' && isBig);
-
-          if (isWin) {
-            gameState.win *= 2;
-            gameState.stats.currentGambleStreak++;
-            if (gameState.stats.currentGambleStreak > gameState.stats.maxGambleStreak) {
-              gameState.stats.maxGambleStreak = gameState.stats.currentGambleStreak;
-            }
-            spawnCoinBurst(30, false);
-            showFloatingBanner(`🔥 連勝 x${gameState.stats.currentGambleStreak}!`);
-            showMessage(`🎯 猜中了！數字是 ${finalNum}！連勝 ${gameState.stats.currentGambleStreak} 關，得分翻倍為 ${gameState.win}！`);
-            soundEngine.playWinFanfare();
-            triggerHaptic([50, 30, 80]);
-          } else if (finalNum === 5) {
-            gameState.stats.currentGambleStreak = 0;
-            gameState.win = 0;
-            showFloatingBanner('💥 開 5 通殺！', true);
-            showMessage('💥 慘啊！開出【5】通殺！本次得分全數歸零！');
-            triggerGambleLoseFlash();
-            triggerCabinetShake();
-            soundEngine.playKillFive();
-            triggerHaptic([150, 50, 180]);
-          } else {
-            gameState.stats.currentGambleStreak = 0;
-            gameState.win = 0;
-            showFloatingBanner('❌ 猜錯歸零!', true);
-            showMessage(`❌ 猜錯了！數字是 ${finalNum}，得分歸零！`);
-            triggerGambleLoseFlash();
-            triggerCabinetShake();
-            soundEngine.playLose();
-            triggerHaptic([100, 40, 100]);
-          }
-
-          gameState.isGambling = false;
-          updateDisplays();
-          scheduleIdleResume(3000);
-        }
-      }, 60);
-    }
-
-    // ----------------------------------------------------
-    // 11. Event Listener & Keyboard Shortcuts Binding
-    // ----------------------------------------------------
-    function setupEventListeners() {
-      document.getElementById('btnStart').onclick = startSpin;
-      document.getElementById('btnExit').onclick = clearBets;
-      document.getElementById('btnAllBet').onclick = allBet;
-      document.getElementById('btnDoubleBet').onclick = doubleBets;
-      document.getElementById('btnWinToCredit').onclick = winToCredit;
-      document.getElementById('btnSmall').onclick = () => gamble('small');
-      document.getElementById('btnBig').onclick = () => gamble('big');
-      document.getElementById('btnAuto').onclick = toggleAutoSpin;
-
-      const difficultySelect = document.getElementById('difficultySelect');
-      difficultySelect.value = gameState.difficulty;
-      difficultySelect.onchange = (e) => {
-        gameState.difficulty = e.target.value;
-        const label = e.target.options[e.target.selectedIndex].text;
-        updateDisplays();
-        showMessage(`⚙️ 已切換機台設定為：【${label}】`);
-      };
-
-      document.getElementById('coinBtn').onclick = () => {
-        soundEngine.startBGM();
-        gameState.credit += 10;
-        soundEngine.playCoin();
-        triggerHaptic(20);
-        updateDisplays();
-        showMessage('投幣成功！ Credit +10');
-      };
-
-      const bgmToggleBtn = document.getElementById('bgmToggleBtn');
-      bgmToggleBtn.onclick = () => {
-        const muted = soundEngine.toggleMute();
-        bgmToggleBtn.textContent = muted ? '🔇 靜音' : '🔊 音效';
-      };
-
-      const crtOverlay = document.getElementById('crtOverlay');
-      document.getElementById('crtToggleBtn').onclick = () => {
-        crtOverlay.classList.toggle('hidden');
-      };
-
-      const statsModal = document.getElementById('statsModal');
-      document.getElementById('statsBtn').onclick = () => {
-        document.getElementById('statSpins').textContent = gameState.stats.spins;
-        document.getElementById('statMaxCredit').textContent = gameState.stats.maxCredit;
-        document.getElementById('statBarHits').textContent = gameState.stats.barHits;
-        document.getElementById('statGambleStreak').textContent = gameState.stats.maxGambleStreak;
-        statsModal.classList.remove('hidden');
-      };
-      document.getElementById('closeStatsBtn').onclick = () => statsModal.classList.add('hidden');
-
-      const reliefModal = document.getElementById('reliefModal');
-      document.getElementById('claimReliefBtn').onclick = () => {
-        gameState.credit += 50;
-        soundEngine.playWinFanfare();
-        spawnCoinBurst(35, false);
-        reliefModal.classList.add('hidden');
-        updateDisplays();
-        showMessage('🍜 已領取老闆贊助救濟金 +50 點！祝你好運！');
-      };
-
-      const helpModal = document.getElementById('helpModal');
-      document.getElementById('helpBtn').onclick = () => helpModal.classList.remove('hidden');
-      document.getElementById('closeHelpBtn').onclick = () => helpModal.classList.add('hidden');
-
-      document.getElementById('resetScoreBtn').onclick = () => {
-        stopAutoSpin();
-        gameState.credit = 50;
-        gameState.win = 0;
-        gameState.lastBets = null;
-        for (const f in gameState.bets) gameState.bets[f] = 0;
-        updateDisplays();
-        showMessage('點數已重置為 50 點！');
-      };
-
-      window.addEventListener('keydown', (e) => {
-        if (e.key >= '1' && e.key <= '8') {
-          const fruitIdx = parseInt(e.key, 10) - 1;
-          if (FRUIT_ITEMS[fruitIdx]) {
-            addBet(FRUIT_ITEMS[fruitIdx].id);
-          }
-        } else if (e.key.toLowerCase() === 'q') {
-          allBet();
-        } else if (e.code === 'Space') {
-          e.preventDefault();
-          startSpin();
-        } else if (e.key.toLowerCase() === 'c' || e.key === 'Enter') {
-          winToCredit();
-        } else if (e.key.toLowerCase() === 'a') {
-          gamble('small');
-        } else if (e.key.toLowerCase() === 'd') {
-          gamble('big');
-        } else if (e.key.toLowerCase() === 'm') {
-          document.getElementById('coinBtn').click();
-        }
-      });
-    }
-
-    // ----------------------------------------------------
-    // 12. App Initialization on Page Load
-    // ----------------------------------------------------
-    window.onload = function() {
-      drawCenterCanvas();
-      initMatrixBoard();
-      initBettingSection();
-      renderHistoryBar();
-      setupEventListeners();
-      updateDisplays();
-      startIdleLights();
-    };
-  </script>
-</body>
-</html>
+// ... existing code ... -->
