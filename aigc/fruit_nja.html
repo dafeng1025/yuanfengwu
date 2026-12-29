@@ -1,0 +1,1613 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>水果忍者 - 全套豪華版</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tone.js 音效合成引擎 -->
+    <script src="https://cdn.jsdelivr.net/npm/tone@14.7.58/build/Tone.js"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,700;1,700&family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+
+    <!-- Firebase 雲端排行榜模組（含本機儲存備援） -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, addDoc, onSnapshot, collection, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const LOCAL_STORAGE_KEY = 'fruit_ninja_deluxe_leaderboard_v1';
+        const appId = (typeof __app_id !== 'undefined' && __app_id) ? String(__app_id).replace(/\//g, '_') : 'default-app-id';
+
+        let firebaseConfig = {};
+        try {
+            if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                firebaseConfig = typeof __firebase_config === 'string'
+                    ? JSON.parse(__firebase_config)
+                    : __firebase_config;
+            }
+        } catch (e) {
+            console.warn("Firebase 設定解析失敗，切換為本機排行榜模式:", e);
+            firebaseConfig = {};
+        }
+
+        const initialAuthToken = (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) ? __initial_auth_token : null;
+
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let allLeaderboardData = loadLocalLeaderboard();
+        let currentLeaderboardFilter = 'all';
+
+        function loadLocalLeaderboard() {
+            try {
+                const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveLocalLeaderboard(entries) {
+            try {
+                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(entries.slice(0, 50)));
+            } catch (e) {
+                // 忽略無痕模式儲存限制
+            }
+        }
+
+        async function setupFirebase() {
+            renderLeaderboard();
+
+            if (!firebaseConfig || !firebaseConfig.apiKey) {
+                const idEl = document.getElementById('userIdDisplay');
+                if (idEl) idEl.textContent = '模式: 本機道場紀錄';
+                return;
+            }
+
+            try {
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+
+                if (initialAuthToken) {
+                    await signInWithCustomToken(auth, initialAuthToken);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                onAuthStateChanged(auth, (user) => {
+                    if (user) {
+                        currentUser = user;
+                        const idEl = document.getElementById('userIdDisplay');
+                        if (idEl) idEl.textContent = `忍者ID: ${user.uid}`;
+                        setupLeaderboardListener();
+                    }
+                });
+            } catch (error) {
+                console.warn("Firebase 初始化略過，使用本機排行榜:", error);
+            }
+        }
+
+        window.saveScore = async function(score, mode, nickname, maxCombo) {
+            if (typeof score !== 'number' || score <= 0) return;
+
+            const localEntry = {
+                userId: currentUser ? currentUser.uid : 'local-ninja',
+                nickname: nickname || '無名忍者',
+                score: score,
+                mode: mode || 'classic',
+                maxCombo: maxCombo || 0,
+                createdAt: Date.now()
+            };
+
+            // 同步寫入本機紀錄作為即時備援
+            allLeaderboardData.push(localEntry);
+            allLeaderboardData.sort((a, b) => b.score - a.score);
+            saveLocalLeaderboard(allLeaderboardData);
+            renderLeaderboard();
+
+            if (!db || !currentUser) return;
+
+            try {
+                const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'fruit-ninja-leaderboard');
+                await addDoc(colRef, {
+                    ...localEntry,
+                    timestamp: serverTimestamp()
+                });
+            } catch (error) {
+                console.warn("雲端分數同步失敗，已保留於本機排行榜:", error);
+            }
+        };
+
+        function setupLeaderboardListener() {
+            if (!db || !currentUser) return;
+
+            try {
+                const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'fruit-ninja-leaderboard');
+                onSnapshot(colRef, (snapshot) => {
+                    const entries = [];
+                    snapshot.forEach((doc) => {
+                        entries.push(doc.data());
+                    });
+                    if (entries.length > 0) {
+                        allLeaderboardData = entries;
+                        saveLocalLeaderboard(entries);
+                        renderLeaderboard();
+                    }
+                }, (error) => {
+                    console.warn("讀取雲端排行榜發生錯誤，顯示本機紀錄:", error);
+                });
+            } catch (e) {
+                console.warn("建立排行榜監聽失敗:", e);
+            }
+        }
+
+        window.setLeaderboardFilter = function(filter) {
+            currentLeaderboardFilter = filter;
+            document.querySelectorAll('.lb-tab').forEach(btn => {
+                if (btn.dataset.filter === filter) {
+                    btn.classList.add('bg-amber-500', 'text-stone-950', 'font-bold');
+                    btn.classList.remove('bg-stone-800/80', 'text-stone-300');
+                } else {
+                    btn.classList.remove('bg-amber-500', 'text-stone-950', 'font-bold');
+                    btn.classList.add('bg-stone-800/80', 'text-stone-300');
+                }
+            });
+            renderLeaderboard();
+        };
+
+        function renderLeaderboard() {
+            const listEl = document.getElementById('leaderboardList');
+            if (!listEl) return;
+
+            let filtered = allLeaderboardData.filter(item => item && typeof item.score === 'number' && item.score > 0);
+            if (currentLeaderboardFilter !== 'all') {
+                filtered = filtered.filter(item => (item.mode || 'classic') === currentLeaderboardFilter);
+            }
+
+            filtered.sort((a, b) => b.score - a.score);
+
+            listEl.innerHTML = '';
+            if (filtered.length === 0) {
+                listEl.innerHTML = '<li class="text-center text-stone-400 py-4 text-sm">尚無上榜紀錄，快來搶下第一名！</li>';
+                return;
+            }
+
+            const topEntries = filtered.slice(0, 8);
+            const myUid = currentUser ? currentUser.uid : 'local-ninja';
+
+            topEntries.forEach((entry, idx) => {
+                const li = document.createElement('li');
+                const isMe = entry.userId === myUid;
+                const rankBadge = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `<span class="inline-block w-5 text-center text-stone-400 font-mono">${idx + 1}</span>`;
+                const modeLabel = entry.mode === 'zen'
+                    ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-900/80 text-emerald-300 border border-emerald-700/50">禪宗</span>'
+                    : '<span class="text-[10px] px-1.5 py-0.5 rounded bg-rose-900/80 text-rose-300 border border-rose-700/50">經典</span>';
+
+                li.className = `flex items-center justify-between px-3 py-2 rounded-lg text-sm transition-colors ${
+                    isMe
+                        ? 'bg-amber-500/20 border border-amber-400/60 text-amber-200 font-bold'
+                        : 'bg-stone-800/60 border border-stone-700/40 text-stone-200'
+                }`;
+
+                const safeName = String(entry.nickname || '無名忍者').replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+                li.innerHTML = `
+                    <div class="flex items-center gap-2 truncate pr-2">
+                        <span class="text-base shrink-0">${rankBadge}</span>
+                        <span class="truncate">${safeName}</span>
+                        ${modeLabel}
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <span class="font-arcade text-amber-400 text-base">${entry.score}</span>
+                    </div>
+                `;
+                listEl.appendChild(li);
+            });
+        }
+
+        window.setupFirebase = setupFirebase;
+        if (document.readyState === 'complete') {
+            setupFirebase();
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #0f0a07;
+            color: #f5f5f4;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: none;
+        }
+
+        .font-arcade {
+            font-family: 'Chakra Petch', 'Noto Sans TC', sans-serif;
+        }
+
+        /* 日式木紋道場背景 */
+        .dojo-board {
+            background-color: #2b180d;
+            background-image:
+                radial-gradient(circle at 50% 40%, rgba(255, 190, 110, 0.12) 0%, rgba(15, 8, 4, 0.78) 100%),
+                repeating-linear-gradient(
+                    90deg,
+                    rgba(0, 0, 0, 0.18) 0px,
+                    rgba(0, 0, 0, 0.18) 2px,
+                    transparent 2px,
+                    transparent 64px
+                ),
+                repeating-linear-gradient(
+                    0deg,
+                    rgba(255, 255, 255, 0.02) 0px,
+                    rgba(255, 255, 255, 0.02) 1px,
+                    transparent 1px,
+                    transparent 12px
+                );
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            cursor: crosshair;
+        }
+
+        /* 狀態邊框光暈特效 */
+        .effect-freeze {
+            box-shadow: inset 0 0 55px rgba(56, 189, 248, 0.65);
+        }
+        .effect-frenzy {
+            box-shadow: inset 0 0 55px rgba(249, 115, 22, 0.65);
+        }
+        .effect-double {
+            box-shadow: inset 0 0 55px rgba(250, 204, 21, 0.55);
+        }
+
+        /* 生命值扣血彈跳動畫 */
+        @keyframes lifeLost {
+            0% { transform: scale(1.6) rotate(-15deg); }
+            50% { transform: scale(0.85) rotate(10deg); }
+            100% { transform: scale(1) rotate(0deg); }
+        }
+        .life-lost-anim {
+            animation: lifeLost 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* 自訂捲軸 */
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(28, 25, 23, 0.5);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(245, 158, 11, 0.5);
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="w-screen h-screen flex items-center justify-center p-2 sm:p-4">
+
+<!-- 主遊戲容器 -->
+<div id="gameContainer" class="relative w-full h-full max-w-4xl max-h-[820px] dojo-board rounded-2xl sm:rounded-3xl border-4 border-amber-900/80 shadow-[0_0_50px_rgba(0,0,0,0.85)] overflow-hidden transition-shadow duration-300">
+
+    <!-- 螢幕閃光層（炸彈爆炸/道具觸發） -->
+    <div id="flashOverlay" class="pointer-events-none absolute inset-0 bg-white opacity-0 z-30 transition-opacity duration-150"></div>
+
+    <!-- 頂部 HUD 資訊列 -->
+    <div class="pointer-events-none absolute top-0 left-0 right-0 p-3 sm:p-5 flex items-start justify-between z-20">
+        <!-- 左上角：分數與最高紀錄 -->
+        <div class="flex flex-col">
+            <div class="flex items-center gap-2">
+                <span class="text-2xl sm:text-3xl drop-shadow">🍉</span>
+                <span id="scoreDisplay" class="font-arcade text-4xl sm:text-5xl font-black text-amber-400 drop-shadow-[0_3px_4px_rgba(0,0,0,0.8)]">0</span>
+                <span id="doubleBadge" class="hidden px-2 py-0.5 rounded-full bg-yellow-400 text-stone-950 font-arcade font-black text-xs sm:text-sm animate-bounce shadow-lg">2X 雙倍中</span>
+            </div>
+            <div class="text-xs sm:text-sm text-amber-200/80 font-bold mt-0.5 drop-shadow">
+                本機最佳：<span id="bestScoreDisplay" class="font-arcade text-amber-300">0</span>
+            </div>
+
+            <!-- 特殊狀態計時條 -->
+            <div id="powerupBars" class="mt-2 flex flex-col gap-1.5 w-36 sm:w-44"></div>
+        </div>
+
+        <!-- 右上角：生命值 / 禪宗倒數 & 靜音按鈕 -->
+        <div class="flex items-center gap-2 sm:gap-3">
+            <!-- 經典模式：三條生命 -->
+            <div id="livesContainer" class="flex items-center gap-1 sm:gap-1.5 bg-black/40 backdrop-blur-sm px-2.5 py-1.5 rounded-xl border border-amber-500/20">
+                <span id="life1" class="text-lg sm:text-2xl opacity-25 grayscale transition-all duration-200">❌</span>
+                <span id="life2" class="text-lg sm:text-2xl opacity-25 grayscale transition-all duration-200">❌</span>
+                <span id="life3" class="text-lg sm:text-2xl opacity-25 grayscale transition-all duration-200">❌</span>
+            </div>
+
+            <!-- 禪宗模式：60秒倒數計時器 -->
+            <div id="zenTimerContainer" class="hidden items-center gap-1.5 bg-emerald-950/80 backdrop-blur-sm px-3 py-1.5 rounded-xl border border-emerald-500/40">
+                <span class="text-base sm:text-lg">⏳</span>
+                <span id="zenTimerDisplay" class="font-arcade text-xl sm:text-2xl font-bold text-emerald-300">60</span>
+            </div>
+
+            <!-- 靜音開關按鈕 (可點擊) -->
+            <button id="muteBtn" type="button" aria-label="切換音效" class="pointer-events-auto p-2.5 sm:p-3 rounded-xl bg-stone-900/75 hover:bg-stone-800 active:scale-95 border border-amber-500/30 text-lg sm:text-xl shadow-md transition">
+                🔊
+            </button>
+        </div>
+    </div>
+
+    <!-- 遊戲主畫布 -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- 底部微字資訊 -->
+    <div id="userIdDisplay" class="pointer-events-none absolute bottom-2 left-3 text-[10px] sm:text-xs text-amber-100/30 font-mono z-10 truncate max-w-[70%]"></div>
+    <div class="pointer-events-none absolute bottom-2 right-3 text-[10px] sm:text-xs text-amber-100/40 z-10">
+        按住滑鼠或手指滑動切割
+    </div>
+
+    <!-- 主選單 / 結算面板 -->
+    <div id="overlayModal" class="absolute inset-0 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 z-40">
+        <div class="w-full max-w-md bg-gradient-to-b from-stone-900 to-stone-950 border-2 border-amber-500/50 rounded-2xl sm:rounded-3xl p-5 sm:p-6 shadow-[0_0_40px_rgba(245,158,11,0.25)] flex flex-col items-center text-center max-h-full overflow-y-auto">
+            
+            <!-- 標題區 -->
+            <div class="flex items-center justify-center gap-2 mb-1">
+                <span class="text-3xl sm:text-4xl">⚔️</span>
+                <h1 id="modalTitle" class="text-2xl sm:text-3xl font-black tracking-wider bg-gradient-to-r from-amber-300 via-yellow-400 to-orange-400 bg-clip-text text-transparent">
+                    水果忍者
+                </h1>
+                <span class="text-3xl sm:text-4xl">🍉</span>
+            </div>
+            <p id="modalSubtitle" class="text-stone-300 text-xs sm:text-sm mb-4">
+                按住滑動揮刀！小心炸彈，切開特殊香蕉觸發狂熱連擊！
+            </p>
+
+            <!-- 結算數據面板（僅遊戲結束時顯示） -->
+            <div id="resultStats" class="hidden w-full grid grid-cols-3 gap-2 bg-stone-800/70 border border-amber-500/30 rounded-xl p-3 mb-4">
+                <div class="flex flex-col items-center">
+                    <span class="text-[11px] text-stone-400">本次得分</span>
+                    <span id="finalScoreText" class="font-arcade text-2xl font-black text-amber-400">0</span>
+                </div>
+                <div class="flex flex-col items-center border-x border-stone-700/70">
+                    <span class="text-[11px] text-stone-400">最高連擊</span>
+                    <span id="finalComboText" class="font-arcade text-2xl font-black text-sky-400">0</span>
+                </div>
+                <div class="flex flex-col items-center">
+                    <span class="text-[11px] text-stone-400">切開水果</span>
+                    <span id="finalSlicedText" class="font-arcade text-2xl font-black text-emerald-400">0</span>
+                </div>
+            </div>
+
+            <!-- 忍者代號輸入框 -->
+            <div class="w-full mb-3 text-left">
+                <label for="nicknameInput" class="block text-xs font-bold text-amber-300/90 mb-1 ml-1">🥷 忍者代號（顯示於排行榜）</label>
+                <input id="nicknameInput" type="text" maxlength="12" placeholder="輸入你的忍者稱號..." value="疾風忍者"
+                    class="w-full px-3.5 py-2 rounded-xl bg-stone-800/90 border border-stone-600 focus:border-amber-400 focus:outline-none text-white text-sm font-bold placeholder-stone-500 transition" />
+            </div>
+
+            <!-- 雙模式選擇器 -->
+            <div class="w-full grid grid-cols-2 gap-2.5 mb-4">
+                <button id="modeClassicBtn" type="button" class="p-2.5 rounded-xl border-2 border-amber-400 bg-amber-500/20 text-left transition active:scale-95">
+                    <div class="flex items-center justify-between font-bold text-sm text-amber-300">
+                        <span>⚔️ 經典模式</span>
+                        <span class="text-xs">3命</span>
+                    </div>
+                    <div class="text-[11px] text-stone-300 mt-0.5">有炸彈・難度漸進</div>
+                </button>
+                <button id="modeZenBtn" type="button" class="p-2.5 rounded-xl border-2 border-stone-700 bg-stone-800/60 hover:border-emerald-500/60 text-left transition active:scale-95">
+                    <div class="flex items-center justify-between font-bold text-sm text-emerald-300">
+                        <span>⏳ 禪宗模式</span>
+                        <span class="text-xs">60秒</span>
+                    </div>
+                    <div class="text-[11px] text-stone-400 mt-0.5">無炸彈・純粹連切</div>
+                </button>
+            </div>
+
+            <!-- 開始 / 再玩一次按鈕 -->
+            <button id="startButton" type="button" class="w-full py-3 sm:py-3.5 rounded-xl bg-gradient-to-r from-amber-500 via-orange-500 to-red-500 hover:from-amber-400 hover:to-red-400 text-stone-950 font-black text-base sm:text-lg tracking-wider shadow-[0_6px_20px_rgba(245,158,11,0.4)] active:scale-98 transition cursor-pointer mb-4">
+                開始揮刀挑戰！
+            </button>
+
+            <!-- 雲端排行榜區塊 -->
+            <div class="w-full bg-stone-950/80 border border-stone-800 rounded-2xl p-3">
+                <div class="flex items-center justify-between mb-2">
+                    <h3 class="text-xs sm:text-sm font-bold text-amber-400 flex items-center gap-1">
+                        <span>🏆</span> 忍者殿堂排行榜
+                    </h3>
+                    <div class="flex gap-1">
+                        <button type="button" data-filter="all" onclick="window.setLeaderboardFilter && window.setLeaderboardFilter('all')" class="lb-tab px-2 py-0.5 rounded text-[11px] bg-amber-500 text-stone-950 font-bold transition">全部</button>
+                        <button type="button" data-filter="classic" onclick="window.setLeaderboardFilter && window.setLeaderboardFilter('classic')" class="lb-tab px-2 py-0.5 rounded text-[11px] bg-stone-800/80 text-stone-300 transition">經典</button>
+                        <button type="button" data-filter="zen" onclick="window.setLeaderboardFilter && window.setLeaderboardFilter('zen')" class="lb-tab px-2 py-0.5 rounded text-[11px] bg-stone-800/80 text-stone-300 transition">禪宗</button>
+                    </div>
+                </div>
+                <ul id="leaderboardList" class="flex flex-col gap-1.5 max-h-40 overflow-y-auto pr-1 text-left">
+                    <li class="text-center text-stone-400 py-3 text-xs">正在載入排行榜...</li>
+                </ul>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+window.addEventListener('DOMContentLoaded', function() {
+    // ==========================================
+    // 1. DOM 元素與畫布初始化
+    // ==========================================
+    const gameContainer = document.getElementById('gameContainer');
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const flashOverlay = document.getElementById('flashOverlay');
+
+    const scoreDisplay = document.getElementById('scoreDisplay');
+    const bestScoreDisplay = document.getElementById('bestScoreDisplay');
+    const doubleBadge = document.getElementById('doubleBadge');
+    const powerupBars = document.getElementById('powerupBars');
+
+    const livesContainer = document.getElementById('livesContainer');
+    const lifeIcons = [
+        document.getElementById('life1'),
+        document.getElementById('life2'),
+        document.getElementById('life3')
+    ];
+    const zenTimerContainer = document.getElementById('zenTimerContainer');
+    const zenTimerDisplay = document.getElementById('zenTimerDisplay');
+    const muteBtn = document.getElementById('muteBtn');
+
+    const overlayModal = document.getElementById('overlayModal');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalSubtitle = document.getElementById('modalSubtitle');
+    const resultStats = document.getElementById('resultStats');
+    const finalScoreText = document.getElementById('finalScoreText');
+    const finalComboText = document.getElementById('finalComboText');
+    const finalSlicedText = document.getElementById('finalSlicedText');
+
+    const nicknameInput = document.getElementById('nicknameInput');
+    const modeClassicBtn = document.getElementById('modeClassicBtn');
+    const modeZenBtn = document.getElementById('modeZenBtn');
+    const startButton = document.getElementById('startButton');
+
+    // 載入已儲存的忍者代號與本機最高分
+    try {
+        const savedName = localStorage.getItem('fruit_ninja_nickname');
+        if (savedName) nicknameInput.value = savedName;
+        const savedBest = JSON.parse(localStorage.getItem('fruit_ninja_best_scores') || '{}');
+        if (typeof savedBest.classic === 'number') bestScores.classic = savedBest.classic;
+        if (typeof savedBest.zen === 'number') bestScores.zen = savedBest.zen;
+    } catch (e) {}
+
+    // 響應式畫布尺寸調整
+    function resizeCanvas() {
+        const rect = gameContainer.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+        }
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    // ==========================================
+    // 2. Tone.js 動態音效系統（嚴格單調時間戳防重疊錯誤）
+    // ==========================================
+    let isMuted = false;
+    let audioUnlocked = false;
+    let lastWhooshTime = 0;
+    let lastAudioScheduleTime = 0;
+
+    let audioNodes = null;
+
+    function initAudioNodes() {
+        if (audioNodes || typeof Tone === 'undefined') return;
+        try {
+            const whooshNoise = new Tone.NoiseSynth({
+                noise: { type: 'pink' },
+                envelope: { attack: 0.02, decay: 0.12, sustain: 0, release: 0.05 }
+            });
+            const whooshFilter = new Tone.Filter(900, 'bandpass').toDestination();
+            whooshNoise.disconnect();
+            whooshNoise.connect(whooshFilter);
+            whooshNoise.volume.value = -14;
+
+            const sliceSynth = new Tone.PolySynth(Tone.Synth, {
+                maxPolyphony: 8,
+                oscillator: { type: 'triangle' },
+                envelope: { attack: 0.005, decay: 0.14, sustain: 0.02, release: 0.1 }
+            }).toDestination();
+            sliceSynth.volume.value = -6;
+
+            const comboSynth = new Tone.PolySynth(Tone.Synth, {
+                maxPolyphony: 8,
+                oscillator: { type: 'sine' },
+                envelope: { attack: 0.01, decay: 0.25, sustain: 0.1, release: 0.3 }
+            }).toDestination();
+            comboSynth.volume.value = -5;
+
+            const powerupSynth = new Tone.Synth({
+                oscillator: { type: 'sine' },
+                envelope: { attack: 0.01, decay: 0.35, sustain: 0.1, release: 0.3 }
+            }).toDestination();
+            powerupSynth.volume.value = -4;
+
+            const missSynth = new Tone.Synth({
+                oscillator: { type: 'sawtooth' },
+                envelope: { attack: 0.01, decay: 0.25, sustain: 0, release: 0.1 }
+            }).toDestination();
+            missSynth.volume.value = -8;
+
+            const bombMembrane = new Tone.MembraneSynth({
+                pitchDecay: 0.08,
+                octaves: 8,
+                envelope: { attack: 0.001, decay: 0.6, sustain: 0.01, release: 0.4 }
+            }).toDestination();
+
+            const bombNoise = new Tone.NoiseSynth({
+                noise: { type: 'white' },
+                envelope: { attack: 0.005, decay: 0.5, sustain: 0, release: 0.2 }
+            }).toDestination();
+            bombNoise.volume.value = -4;
+
+            audioNodes = {
+                whooshNoise,
+                sliceSynth,
+                comboSynth,
+                powerupSynth,
+                missSynth,
+                bombMembrane,
+                bombNoise
+            };
+        } catch (e) {
+            console.warn("音效合成器初始化略過:", e);
+        }
+    }
+
+    async function unlockAudio() {
+        if (typeof Tone === 'undefined') return;
+        initAudioNodes();
+        if (audioUnlocked) return;
+        try {
+            await Tone.start();
+            audioUnlocked = true;
+        } catch (e) {
+            // 等待下一次使用者點擊
+        }
+    }
+
+    function getSafeAudioTime() {
+        const now = Tone.now();
+        // 確保每次排程時間嚴格大於前一次，避免同幀多顆水果觸發時拋出 Start time 錯誤
+        lastAudioScheduleTime = Math.max(now + 0.005, lastAudioScheduleTime + 0.02);
+        return lastAudioScheduleTime;
+    }
+
+    function playSound(type, param = 0) {
+        if (isMuted || typeof Tone === 'undefined') return;
+        initAudioNodes();
+        if (!audioNodes) return;
+
+        try {
+            const now = Tone.now();
+            if (type === 'whoosh') {
+                if (now - lastWhooshTime < 0.2) return;
+                lastWhooshTime = now;
+                const t = getSafeAudioTime();
+                audioNodes.whooshNoise.triggerAttackRelease('16n', t);
+            } else if (type === 'slice') {
+                const notes = ['C5', 'D5', 'E5', 'G5', 'A5', 'C6', 'D6', 'E6'];
+                const note = notes[Math.min(param, notes.length - 1)];
+                const t = getSafeAudioTime();
+                audioNodes.sliceSynth.triggerAttackRelease(note, '16n', t);
+            } else if (type === 'combo') {
+                const t = getSafeAudioTime();
+                audioNodes.comboSynth.triggerAttackRelease(['C5', 'E5', 'G5', 'B5'], '8n', t);
+            } else if (type === 'freeze') {
+                const t = getSafeAudioTime();
+                audioNodes.powerupSynth.triggerAttackRelease('B5', '4n', t);
+            } else if (type === 'frenzy') {
+                const t = getSafeAudioTime();
+                audioNodes.comboSynth.triggerAttackRelease(['E4', 'G#4', 'B4', 'E5'], '8n', t);
+            } else if (type === 'double') {
+                const t = getSafeAudioTime();
+                audioNodes.powerupSynth.triggerAttackRelease('A5', '4n', t);
+            } else if (type === 'miss') {
+                const t = getSafeAudioTime();
+                audioNodes.missSynth.triggerAttackRelease('G2', '8n', t);
+            } else if (type === 'bomb') {
+                const t = getSafeAudioTime();
+                audioNodes.bombMembrane.triggerAttackRelease('C1', '2n', t);
+                audioNodes.bombNoise.triggerAttackRelease('4n', t + 0.01);
+            }
+        } catch (e) {
+            // 靜默攔截瀏覽器音訊排程微差，確保不影響遊戲流暢度
+        }
+    }
+
+    muteBtn.addEventListener('click', () => {
+        isMuted = !isMuted;
+        muteBtn.textContent = isMuted ? '🔇' : '🔊';
+    });
+
+    // ==========================================
+    // 3. 遊戲狀態與水果／道具定義
+    // ==========================================
+    let gameMode = 'classic'; // 'classic' | 'zen'
+    let isPlaying = false;
+    let isGameOver = false;
+    let score = 0;
+    var bestScores = { classic: 0, zen: 0 };
+    let lives = 3;
+    let zenTimeLeft = 60;
+    let slicedCount = 0;
+    let maxComboInGame = 0;
+
+    // 時間與難度控制
+    let lastFrameTime = 0;
+    let spawnAccumulator = 0;
+
+    // 特殊狀態計時器（秒）
+    let activeEffects = {
+        freeze: 0,
+        frenzy: 0,
+        double: 0
+    };
+    let frenzySpawnAccumulator = 0;
+
+    // 畫面震動
+    let shakeTime = 0;
+    let shakeIntensity = 0;
+
+    // 遊戲實體陣列
+    let entities = [];       // 飛行中的水果、炸彈、特殊香蕉
+    let slicedHalves = [];   // 切開後的半圓果肉
+    let particles = [];      // 果汁噴濺粒子
+    let splatters = [];      // 背景果汁漬
+    let floatingTexts = [];  // 浮動得分與連擊提示
+
+    // 刀光與連擊追蹤
+    let isSlicing = false;
+    let bladePoints = [];
+    const MAX_BLADE_POINTS = 18;
+    let comboBufferCount = 0;
+    let comboBufferTimer = 0;
+    let lastComboPos = { x: 0, y: 0 };
+
+    // 物理常數
+    const BASE_GRAVITY = 880; // px / s^2
+
+    // 水果種類資料庫
+    const FRUIT_CATALOG = [
+        { name: 'watermelon', radius: 46, rind: '#15803d', flesh: '#ef4444', juice: '#f87171', seed: '#1c1917', icon: '🍉' },
+        { name: 'orange',     radius: 36, rind: '#ea580c', flesh: '#fb923c', juice: '#fdba74', seed: '#fff7ed', icon: '🍊' },
+        { name: 'lemon',      radius: 34, rind: '#eab308', flesh: '#fef08a', juice: '#fde047', seed: '#fefce8', icon: '🍋' },
+        { name: 'apple',      radius: 38, rind: '#65a30d', flesh: '#fef3c7', juice: '#bef264', seed: '#451a03', icon: '🍏' },
+        { name: 'grape',      radius: 40, rind: '#7e22ce', flesh: '#c084fc', juice: '#a855f7', seed: null,      icon: '🍇' },
+        { name: 'peach',      radius: 38, rind: '#f43f5e', flesh: '#fecdd3', juice: '#fda4af', seed: '#881337', icon: '🍑' }
+    ];
+
+    // 特殊香蕉道具資料庫
+    const SPECIAL_BANANAS = [
+        { type: 'freeze', label: '❄️ 冰凍時刻！', color: '#38bdf8', glow: '#0284c7', icon: '❄️' },
+        { type: 'frenzy', label: '🔥 狂熱噴發！', color: '#fb923c', glow: '#ea580c', icon: '🔥' },
+        { type: 'double', label: '⭐ 雙倍分數！', color: '#facc15', glow: '#ca8a04', icon: '⭐' }
+    ];
+
+    function selectMode(mode) {
+        gameMode = mode;
+        if (mode === 'classic') {
+            modeClassicBtn.className = "p-2.5 rounded-xl border-2 border-amber-400 bg-amber-500/20 text-left transition active:scale-95";
+            modeZenBtn.className = "p-2.5 rounded-xl border-2 border-stone-700 bg-stone-800/60 hover:border-emerald-500/60 text-left transition active:scale-95";
+        } else {
+            modeZenBtn.className = "p-2.5 rounded-xl border-2 border-emerald-400 bg-emerald-500/20 text-left transition active:scale-95";
+            modeClassicBtn.className = "p-2.5 rounded-xl border-2 border-stone-700 bg-stone-800/60 hover:border-amber-500/60 text-left transition active:scale-95";
+        }
+        bestScoreDisplay.textContent = bestScores[gameMode] || 0;
+    }
+
+    modeClassicBtn.addEventListener('click', () => selectMode('classic'));
+    modeZenBtn.addEventListener('click', () => selectMode('zen'));
+    bestScoreDisplay.textContent = bestScores[gameMode] || 0;
+
+    // ==========================================
+    // 4. 遊戲流程控制
+    // ==========================================
+    async function startGame() {
+        await unlockAudio();
+        resizeCanvas();
+
+        const nickname = (nicknameInput.value || '').trim() || '疾風忍者';
+        try {
+            localStorage.setItem('fruit_ninja_nickname', nickname);
+        } catch (e) {}
+
+        isPlaying = true;
+        isGameOver = false;
+        score = 0;
+        lives = 3;
+        zenTimeLeft = 60;
+        slicedCount = 0;
+        maxComboInGame = 0;
+
+        activeEffects = { freeze: 0, frenzy: 0, double: 0 };
+        shakeTime = 0;
+        entities = [];
+        slicedHalves = [];
+        particles = [];
+        splatters = [];
+        floatingTexts = [];
+        bladePoints = [];
+        comboBufferCount = 0;
+        comboBufferTimer = 0;
+
+        spawnAccumulator = 1.25;
+
+        updateScoreUI();
+        updateLivesUI();
+        updateModeHUD();
+
+        overlayModal.classList.add('hidden');
+        lastFrameTime = performance.now();
+        requestAnimationFrame(gameLoop);
+    }
+
+    function updateModeHUD() {
+        if (gameMode === 'classic') {
+            livesContainer.classList.remove('hidden');
+            livesContainer.classList.add('flex');
+            zenTimerContainer.classList.add('hidden');
+            zenTimerContainer.classList.remove('flex');
+        } else {
+            livesContainer.classList.add('hidden');
+            livesContainer.classList.remove('flex');
+            zenTimerContainer.classList.remove('hidden');
+            zenTimerContainer.classList.add('flex');
+            zenTimerDisplay.textContent = Math.ceil(zenTimeLeft);
+        }
+    }
+
+    function updateScoreUI() {
+        scoreDisplay.textContent = score;
+        if (score > (bestScores[gameMode] || 0)) {
+            bestScores[gameMode] = score;
+            try {
+                localStorage.setItem('fruit_ninja_best_scores', JSON.stringify(bestScores));
+            } catch (e) {}
+        }
+        bestScoreDisplay.textContent = bestScores[gameMode] || 0;
+
+        if (activeEffects.double > 0) {
+            doubleBadge.classList.remove('hidden');
+        } else {
+            doubleBadge.classList.add('hidden');
+        }
+    }
+
+    function updateLivesUI() {
+        const lostCount = 3 - lives;
+        lifeIcons.forEach((icon, index) => {
+            if (index < lostCount) {
+                icon.classList.remove('opacity-25', 'grayscale');
+                icon.classList.add('opacity-100', 'scale-110', 'drop-shadow-[0_0_8px_rgba(239,68,68,0.8)]');
+            } else {
+                icon.classList.add('opacity-25', 'grayscale');
+                icon.classList.remove('opacity-100', 'scale-110', 'drop-shadow-[0_0_8px_rgba(239,68,68,0.8)]');
+            }
+        });
+    }
+
+    function loseLife(xPos) {
+        if (gameMode !== 'classic' || isGameOver) return;
+        lives--;
+        playSound('miss');
+        updateLivesUI();
+
+        const targetIcon = lifeIcons[2 - lives];
+        if (targetIcon) {
+            targetIcon.classList.remove('life-lost-anim');
+            void targetIcon.offsetWidth;
+            targetIcon.classList.add('life-lost-anim');
+        }
+
+        const safeX = Math.max(40, Math.min(canvas.width - 40, xPos));
+        floatingTexts.push({
+            x: safeX,
+            y: canvas.height - 40,
+            vy: -90,
+            text: '❌',
+            color: '#ef4444',
+            size: 32,
+            life: 1.0,
+            maxLife: 1.0
+        });
+
+        if (lives <= 0) {
+            triggerGameOver();
+        }
+    }
+
+    function triggerGameOver() {
+        if (isGameOver) return;
+        isGameOver = true;
+        isPlaying = false;
+        isSlicing = false;
+        bladePoints = [];
+
+        flushComboBuffer();
+
+        gameContainer.classList.remove('effect-freeze', 'effect-frenzy', 'effect-double');
+
+        const nickname = (nicknameInput.value || '').trim() || '疾風忍者';
+        if (typeof window.saveScore === 'function') {
+            window.saveScore(score, gameMode, nickname, maxComboInGame);
+        }
+
+        if (typeof window.setLeaderboardFilter === 'function') {
+            window.setLeaderboardFilter(gameMode);
+        }
+
+        modalTitle.textContent = gameMode === 'zen' ? "禪宗修行結束！" : "道場挑戰結束！";
+        modalSubtitle.textContent = `忍者「${nickname}」完成了精彩的揮刀表現！`;
+        resultStats.classList.remove('hidden');
+        finalScoreText.textContent = score;
+        finalComboText.textContent = maxComboInGame;
+        finalSlicedText.textContent = slicedCount;
+        startButton.textContent = "再戰一局！";
+
+        setTimeout(() => {
+            overlayModal.classList.remove('hidden');
+        }, 450);
+    }
+
+    // ==========================================
+    // 5. 波次生成與特殊香蕉拋射
+    // ==========================================
+    function spawnWave() {
+        const difficulty = Math.min(1, score / 120);
+        const minCount = 1 + Math.floor(difficulty * 1.5);
+        const maxCount = 2 + Math.floor(difficulty * 3);
+        const count = minCount + Math.floor(Math.random() * (maxCount - minCount + 1));
+
+        let bombsInWave = 0;
+        const maxBombs = score > 30 ? 2 : 1;
+
+        for (let i = 0; i < count; i++) {
+            setTimeout(() => {
+                if (!isPlaying || isGameOver) return;
+                spawnSingleObject(difficulty, bombsInWave < maxBombs, (wasBomb) => {
+                    if (wasBomb) bombsInWave++;
+                });
+            }, i * 110);
+        }
+    }
+
+    function spawnSingleObject(difficulty, allowBomb, onSpawned) {
+        const w = canvas.width;
+        const h = canvas.height;
+        const margin = Math.max(55, w * 0.12);
+        const x = margin + Math.random() * Math.max(20, w - margin * 2);
+        const y = h + 45;
+
+        const roll = Math.random();
+        const bombChance = gameMode === 'classic' ? (0.10 + difficulty * 0.13) : 0;
+        const specialChance = 0.11;
+
+        const peakY = h * (0.16 + Math.random() * 0.25);
+        const travelHeight = Math.max(120, y - peakY);
+        const vy = -Math.sqrt(2 * BASE_GRAVITY * travelHeight);
+
+        const centerOffset = (w / 2 - x) * (0.4 + Math.random() * 0.5);
+        const timeToPeak = Math.abs(vy) / BASE_GRAVITY;
+        const vx = (centerOffset / Math.max(0.2, timeToPeak)) + (Math.random() - 0.5) * 90;
+
+        if (allowBomb && roll < bombChance) {
+            entities.push({
+                kind: 'bomb',
+                x, y, vx, vy,
+                radius: 36,
+                rotation: Math.random() * Math.PI * 2,
+                angVel: (Math.random() - 0.5) * 4,
+                sliced: false
+            });
+            if (onSpawned) onSpawned(true);
+        } else if (roll < bombChance + specialChance) {
+            const spec = SPECIAL_BANANAS[Math.floor(Math.random() * SPECIAL_BANANAS.length)];
+            entities.push({
+                kind: 'special',
+                specialType: spec.type,
+                label: spec.label,
+                color: spec.color,
+                glow: spec.glow,
+                icon: spec.icon,
+                x, y, vx, vy,
+                radius: 40,
+                rotation: Math.random() * Math.PI * 2,
+                angVel: (Math.random() - 0.5) * 5,
+                sliced: false
+            });
+            if (onSpawned) onSpawned(false);
+        } else {
+            const fruit = FRUIT_CATALOG[Math.floor(Math.random() * FRUIT_CATALOG.length)];
+            entities.push({
+                kind: 'fruit',
+                fruitData: fruit,
+                x, y, vx, vy,
+                radius: fruit.radius,
+                rotation: Math.random() * Math.PI * 2,
+                angVel: (Math.random() - 0.5) * 5,
+                sliced: false
+            });
+            if (onSpawned) onSpawned(false);
+        }
+    }
+
+    function spawnFrenzyFruit() {
+        const w = canvas.width;
+        const h = canvas.height;
+        const fromLeft = Math.random() < 0.5;
+        const x = fromLeft ? -30 : w + 30;
+        const y = h * (0.45 + Math.random() * 0.35);
+        const vx = fromLeft ? (w * (0.45 + Math.random() * 0.35)) : -(w * (0.45 + Math.random() * 0.35));
+        const vy = -(380 + Math.random() * 240);
+
+        const fruit = FRUIT_CATALOG[Math.floor(Math.random() * FRUIT_CATALOG.length)];
+        entities.push({
+            kind: 'fruit',
+            fruitData: fruit,
+            x, y, vx, vy,
+            radius: fruit.radius,
+            rotation: Math.random() * Math.PI * 2,
+            angVel: (Math.random() - 0.5) * 7,
+            sliced: false,
+            isFrenzySpawn: true
+        });
+    }
+
+    // ==========================================
+    // 6. 連擊結算與視覺特效生成
+    // ==========================================
+    function flushComboBuffer() {
+        if (comboBufferCount >= 3) {
+            const multiplier = activeEffects.double > 0 ? 2 : 1;
+            const bonus = comboBufferCount * multiplier;
+            score += bonus;
+            if (comboBufferCount > maxComboInGame) {
+                maxComboInGame = comboBufferCount;
+            }
+            updateScoreUI();
+            playSound('combo');
+
+            if (comboBufferCount >= 4) {
+                triggerShake(0.22, 6);
+            }
+
+            const safeX = Math.max(70, Math.min(canvas.width - 70, lastComboPos.x));
+            const safeY = Math.max(80, Math.min(canvas.height - 60, lastComboPos.y - 25));
+            floatingTexts.push({
+                x: safeX,
+                y: safeY,
+                vy: -65,
+                text: `${comboBufferCount} 連擊！+${bonus}`,
+                color: '#38bdf8',
+                stroke: '#0c4a6e',
+                size: 28,
+                life: 1.15,
+                maxLife: 1.15
+            });
+        } else if (comboBufferCount > maxComboInGame) {
+            maxComboInGame = comboBufferCount;
+        }
+        comboBufferCount = 0;
+        comboBufferTimer = 0;
+    }
+
+    function triggerShake(duration, intensity) {
+        shakeTime = Math.max(shakeTime, duration);
+        shakeIntensity = Math.max(shakeIntensity, intensity);
+    }
+
+    function triggerFlash(color = '#ffffff', duration = 160) {
+        flashOverlay.style.backgroundColor = color;
+        flashOverlay.style.opacity = '0.75';
+        setTimeout(() => {
+            flashOverlay.style.opacity = '0';
+        }, duration);
+    }
+
+    function createJuiceEffects(x, y, juiceColor, rindColor) {
+        if (splatters.length > 18) splatters.shift();
+        const blobs = [];
+        const blobCount = 5 + Math.floor(Math.random() * 4);
+        for (let i = 0; i < blobCount; i++) {
+            blobs.push({
+                dx: (Math.random() - 0.5) * 42,
+                dy: (Math.random() - 0.5) * 42,
+                r: 8 + Math.random() * 18
+            });
+        }
+        splatters.push({
+            x, y,
+            color: juiceColor,
+            blobs,
+            life: 4.5,
+            maxLife: 4.5
+        });
+
+        for (let i = 0; i < 22; i++) {
+            const angle = Math.random() * Math.PI * 2;
+            const speed = 120 + Math.random() * 340;
+            particles.push({
+                x, y,
+                vx: Math.cos(angle) * speed,
+                vy: Math.sin(angle) * speed - 80,
+                radius: 3 + Math.random() * 5.5,
+                color: Math.random() < 0.75 ? juiceColor : rindColor,
+                life: 0.55 + Math.random() * 0.35,
+                maxLife: 0.9
+            });
+        }
+    }
+
+    function createSlicedFruitHalves(entity, sliceAngle) {
+        const fruit = entity.fruitData;
+        const perpAngle = sliceAngle + Math.PI / 2;
+        const splitSpeed = 110;
+
+        [1, -1].forEach(side => {
+            slicedHalves.push({
+                x: entity.x + Math.cos(perpAngle) * 6 * side,
+                y: entity.y + Math.sin(perpAngle) * 6 * side,
+                vx: entity.vx + Math.cos(perpAngle) * splitSpeed * side,
+                vy: entity.vy - 60 + Math.sin(perpAngle) * splitSpeed * side,
+                radius: fruit.radius,
+                rind: fruit.rind,
+                flesh: fruit.flesh,
+                seed: fruit.seed,
+                rotation: sliceAngle,
+                angVel: (2.5 + Math.random() * 3) * side,
+                side: side
+            });
+        });
+    }
+
+    // ==========================================
+    // 7. 幾何碰撞檢測（點到線段距離，高速揮刀不漏判）
+    // ==========================================
+    function distToSegment(px, py, x1, y1, x2, y2) {
+        const l2 = (x2 - x1) ** 2 + (y2 - y1) ** 2;
+        if (l2 === 0) return Math.hypot(px - x1, py - y1);
+        let t = ((px - x1) * (x2 - x1) + (py - y1) * (y2 - y1)) / l2;
+        t = Math.max(0, Math.min(1, t));
+        const projX = x1 + t * (x2 - x1);
+        const projY = y1 + t * (y2 - y1);
+        return Math.hypot(px - projX, py - projY);
+    }
+
+    function checkSliceCollisions(x1, y1, x2, y2) {
+        const sliceAngle = Math.atan2(y2 - y1, x2 - x1);
+
+        for (let i = entities.length - 1; i >= 0; i--) {
+            const obj = entities[i];
+            if (obj.sliced) continue;
+
+            const dist = distToSegment(obj.x, obj.y, x1, y1, x2, y2);
+            if (dist <= obj.radius + 6) {
+                obj.sliced = true;
+
+                if (obj.kind === 'bomb') {
+                    playSound('bomb');
+                    triggerFlash('#ffffff', 220);
+                    triggerShake(0.55, 18);
+                    createJuiceEffects(obj.x, obj.y, '#ef4444', '#f97316');
+                    triggerGameOver();
+                    return;
+                } else if (obj.kind === 'special') {
+                    playSound(obj.specialType);
+                    createJuiceEffects(obj.x, obj.y, obj.color, '#fef08a');
+
+                    if (obj.specialType === 'freeze') {
+                        activeEffects.freeze = 4.0;
+                        triggerFlash('#38bdf8', 120);
+                    } else if (obj.specialType === 'frenzy') {
+                        activeEffects.frenzy = 3.2;
+                        triggerFlash('#fb923c', 120);
+                    } else if (obj.specialType === 'double') {
+                        activeEffects.double = 5.0;
+                        triggerFlash('#facc15', 120);
+                        updateScoreUI();
+                    }
+
+                    const pts = activeEffects.double > 0 ? 4 : 2;
+                    score += pts;
+                    updateScoreUI();
+
+                    floatingTexts.push({
+                        x: obj.x,
+                        y: obj.y,
+                        vy: -75,
+                        text: obj.label,
+                        color: obj.color,
+                        stroke: '#000000',
+                        size: 24,
+                        life: 1.2,
+                        maxLife: 1.2
+                    });
+                } else if (obj.kind === 'fruit') {
+                    slicedCount++;
+                    playSound('slice', comboBufferCount);
+
+                    comboBufferCount++;
+                    comboBufferTimer = 0.24;
+                    lastComboPos = { x: obj.x, y: obj.y };
+
+                    const multiplier = activeEffects.double > 0 ? 2 : 1;
+                    const gained = 1 * multiplier;
+                    score += gained;
+                    updateScoreUI();
+
+                    createJuiceEffects(obj.x, obj.y, obj.fruitData.juice, obj.fruitData.rind);
+                    createSlicedFruitHalves(obj, sliceAngle);
+
+                    floatingTexts.push({
+                        x: obj.x,
+                        y: obj.y - 10,
+                        vy: -55,
+                        text: `+${gained}`,
+                        color: activeEffects.double > 0 ? '#facc15' : '#ffffff',
+                        stroke: '#000000',
+                        size: 20,
+                        life: 0.75,
+                        maxLife: 0.75
+                    });
+                }
+            }
+        }
+    }
+
+    // ==========================================
+    // 8. 物理更新與繪圖引擎 (60 FPS Delta-Time)
+    // ==========================================
+    function update(dt) {
+        if (comboBufferCount > 0) {
+            comboBufferTimer -= dt;
+            if (comboBufferTimer <= 0) {
+                flushComboBuffer();
+            }
+        }
+
+        if (shakeTime > 0) {
+            shakeTime = Math.max(0, shakeTime - dt);
+        }
+
+        let timeScale = 1.0;
+        if (activeEffects.freeze > 0) {
+            activeEffects.freeze = Math.max(0, activeEffects.freeze - dt);
+            timeScale = 0.38;
+            gameContainer.classList.add('effect-freeze');
+        } else {
+            gameContainer.classList.remove('effect-freeze');
+        }
+
+        if (activeEffects.frenzy > 0) {
+            activeEffects.frenzy = Math.max(0, activeEffects.frenzy - dt);
+            gameContainer.classList.add('effect-frenzy');
+            frenzySpawnAccumulator += dt;
+            if (frenzySpawnAccumulator >= 0.16) {
+                frenzySpawnAccumulator = 0;
+                spawnFrenzyFruit();
+            }
+        } else {
+            gameContainer.classList.remove('effect-frenzy');
+        }
+
+        if (activeEffects.double > 0) {
+            activeEffects.double = Math.max(0, activeEffects.double - dt);
+            gameContainer.classList.add('effect-double');
+            if (activeEffects.double === 0) updateScoreUI();
+        } else {
+            gameContainer.classList.remove('effect-double');
+        }
+
+        updatePowerupBarsUI();
+
+        if (isPlaying && !isGameOver && gameMode === 'zen') {
+            zenTimeLeft = Math.max(0, zenTimeLeft - dt);
+            zenTimerDisplay.textContent = Math.ceil(zenTimeLeft);
+            if (zenTimeLeft <= 10) {
+                zenTimerDisplay.classList.add('text-rose-400', 'animate-pulse');
+            } else {
+                zenTimerDisplay.classList.remove('text-rose-400', 'animate-pulse');
+            }
+            if (zenTimeLeft <= 0) {
+                triggerGameOver();
+            }
+        }
+
+        if (isPlaying && !isGameOver) {
+            const difficulty = Math.min(1, score / 120);
+            const currentSpawnInterval = Math.max(0.95, 1.75 - difficulty * 0.75);
+            spawnAccumulator += dt * (activeEffects.freeze > 0 ? 0.6 : 1.0);
+            if (spawnAccumulator >= currentSpawnInterval) {
+                spawnAccumulator = 0;
+                spawnWave();
+            }
+        }
+
+        const scaledDt = dt * timeScale;
+
+        for (let i = entities.length - 1; i >= 0; i--) {
+            const obj = entities[i];
+            if (obj.sliced) {
+                entities.splice(i, 1);
+                continue;
+            }
+
+            obj.vy += BASE_GRAVITY * scaledDt;
+            obj.x += obj.vx * scaledDt;
+            obj.y += obj.vy * scaledDt;
+            obj.rotation += obj.angVel * scaledDt;
+
+            if (obj.y > canvas.height + obj.radius + 30 && obj.vy > 0) {
+                if (isPlaying && !isGameOver && obj.kind === 'fruit' && !obj.isFrenzySpawn) {
+                    loseLife(obj.x);
+                }
+                entities.splice(i, 1);
+            }
+        }
+
+        for (let i = slicedHalves.length - 1; i >= 0; i--) {
+            const half = slicedHalves[i];
+            half.vy += BASE_GRAVITY * scaledDt;
+            half.x += half.vx * scaledDt;
+            half.y += half.vy * scaledDt;
+            half.rotation += half.angVel * scaledDt;
+
+            if (half.y > canvas.height + half.radius + 50) {
+                slicedHalves.splice(i, 1);
+            }
+        }
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+            const p = particles[i];
+            p.vy += (BASE_GRAVITY * 0.7) * scaledDt;
+            p.x += p.vx * scaledDt;
+            p.y += p.vy * scaledDt;
+            p.life -= dt;
+            if (p.life <= 0) particles.splice(i, 1);
+        }
+
+        for (let i = splatters.length - 1; i >= 0; i--) {
+            splatters[i].life -= dt;
+            if (splatters[i].life <= 0) splatters.splice(i, 1);
+        }
+
+        for (let i = floatingTexts.length - 1; i >= 0; i--) {
+            const ft = floatingTexts[i];
+            ft.y += ft.vy * dt;
+            ft.life -= dt;
+            if (ft.life <= 0) floatingTexts.splice(i, 1);
+        }
+
+        for (let i = bladePoints.length - 1; i >= 0; i--) {
+            bladePoints[i].life -= dt;
+            if (bladePoints[i].life <= 0) {
+                bladePoints.splice(i, 1);
+            }
+        }
+    }
+
+    function updatePowerupBarsUI() {
+        let html = '';
+        if (activeEffects.freeze > 0) {
+            const pct = (activeEffects.freeze / 4.0) * 100;
+            html += `<div class="w-full bg-stone-900/80 rounded-full h-2 border border-sky-400/50 overflow-hidden"><div class="bg-sky-400 h-full transition-all duration-75" style="width:${pct}%"></div></div>`;
+        }
+        if (activeEffects.frenzy > 0) {
+            const pct = (activeEffects.frenzy / 3.2) * 100;
+            html += `<div class="w-full bg-stone-900/80 rounded-full h-2 border border-orange-400/50 overflow-hidden"><div class="bg-orange-500 h-full transition-all duration-75" style="width:${pct}%"></div></div>`;
+        }
+        if (activeEffects.double > 0) {
+            const pct = (activeEffects.double / 5.0) * 100;
+            html += `<div class="w-full bg-stone-900/80 rounded-full h-2 border border-yellow-400/50 overflow-hidden"><div class="bg-yellow-400 h-full transition-all duration-75" style="width:${pct}%"></div></div>`;
+        }
+        powerupBars.innerHTML = html;
+    }
+
+    function draw() {
+        ctx.save();
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        if (shakeTime > 0) {
+            const dx = (Math.random() - 0.5) * 2 * shakeIntensity;
+            const dy = (Math.random() - 0.5) * 2 * shakeIntensity;
+            ctx.translate(dx, dy);
+        }
+
+        // 1. 繪製背景果汁漬
+        splatters.forEach(sp => {
+            const alpha = Math.min(0.32, (sp.life / sp.maxLife) * 0.38);
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            ctx.fillStyle = sp.color;
+            sp.blobs.forEach(b => {
+                ctx.beginPath();
+                ctx.arc(sp.x + b.dx, sp.y + b.dy, b.r, 0, Math.PI * 2);
+                ctx.fill();
+            });
+            ctx.restore();
+        });
+
+        // 2. 繪製切開的半圓果肉
+        slicedHalves.forEach(half => {
+            ctx.save();
+            ctx.translate(half.x, half.y);
+            ctx.rotate(half.rotation);
+
+            const startAngle = half.side === 1 ? 0 : Math.PI;
+            const endAngle = half.side === 1 ? Math.PI : Math.PI * 2;
+
+            ctx.beginPath();
+            ctx.arc(0, 0, half.radius, startAngle, endAngle);
+            ctx.closePath();
+            ctx.fillStyle = half.rind;
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(0, 0, half.radius * 0.84, startAngle, endAngle);
+            ctx.closePath();
+            ctx.fillStyle = half.flesh;
+            ctx.fill();
+
+            if (half.seed) {
+                ctx.fillStyle = half.seed;
+                const seedY = half.side === 1 ? half.radius * 0.42 : -half.radius * 0.42;
+                [-0.35, 0, 0.35].forEach(offset => {
+                    ctx.beginPath();
+                    ctx.ellipse(half.radius * offset, seedY, 2.5, 4, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+            }
+
+            ctx.restore();
+        });
+
+        // 3. 繪製飛行中的完整水果、特殊香蕉與炸彈
+        entities.forEach(obj => {
+            ctx.save();
+            ctx.translate(obj.x, obj.y);
+            ctx.rotate(obj.rotation);
+
+            if (obj.kind === 'fruit') {
+                const f = obj.fruitData;
+                ctx.shadowColor = 'rgba(0,0,0,0.45)';
+                ctx.shadowBlur = 10;
+                ctx.shadowOffsetY = 6;
+
+                ctx.beginPath();
+                ctx.arc(0, 0, obj.radius, 0, Math.PI * 2);
+                ctx.fillStyle = f.rind;
+                ctx.fill();
+
+                ctx.shadowBlur = 0;
+                ctx.shadowOffsetY = 0;
+                ctx.beginPath();
+                ctx.arc(-obj.radius * 0.22, -obj.radius * 0.22, obj.radius * 0.45, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(255,255,255,0.16)';
+                ctx.fill();
+
+                ctx.font = `${Math.round(obj.radius * 1.25)}px sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(f.icon, 0, 2);
+
+            } else if (obj.kind === 'special') {
+                const pulse = 1 + Math.sin(performance.now() * 0.012) * 0.1;
+                ctx.shadowColor = obj.color;
+                ctx.shadowBlur = 22;
+
+                ctx.beginPath();
+                ctx.arc(0, 0, obj.radius * pulse, 0, Math.PI * 2);
+                ctx.fillStyle = obj.glow;
+                ctx.fill();
+
+                ctx.lineWidth = 3;
+                ctx.strokeStyle = '#ffffff';
+                ctx.stroke();
+
+                ctx.shadowBlur = 0;
+                ctx.font = `${Math.round(obj.radius * 1.15)}px sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('🍌', 0, 2);
+
+                ctx.font = '18px sans-serif';
+                ctx.fillText(obj.icon, obj.radius * 0.65, -obj.radius * 0.65);
+
+            } else if (obj.kind === 'bomb') {
+                const dangerPulse = Math.sin(performance.now() * 0.02) > 0;
+                ctx.shadowColor = dangerPulse ? '#ef4444' : '#000000';
+                ctx.shadowBlur = dangerPulse ? 20 : 10;
+
+                ctx.beginPath();
+                ctx.arc(0, 0, obj.radius, 0, Math.PI * 2);
+                ctx.fillStyle = '#1c1917';
+                ctx.fill();
+
+                ctx.lineWidth = 3;
+                ctx.strokeStyle = dangerPulse ? '#ef4444' : '#57534e';
+                ctx.stroke();
+
+                ctx.shadowBlur = 0;
+                ctx.font = `${Math.round(obj.radius * 1.25)}px sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('💣', 0, 2);
+            }
+
+            ctx.restore();
+        });
+
+        // 4. 繪製果汁噴濺粒子
+        particles.forEach(p => {
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        });
+
+        // 5. 繪製漸層發光忍者刀光（頭粗尾細）
+        if (bladePoints.length >= 2) {
+            let bladeGlow = '#38bdf8';
+            if (activeEffects.double > 0 || activeEffects.frenzy > 0) {
+                bladeGlow = '#facc15';
+            } else if (activeEffects.freeze > 0) {
+                bladeGlow = '#7dd3fc';
+            }
+
+            ctx.save();
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.shadowColor = bladeGlow;
+            ctx.shadowBlur = 16;
+
+            for (let i = 1; i < bladePoints.length; i++) {
+                const p0 = bladePoints[i - 1];
+                const p1 = bladePoints[i];
+                const progress = i / bladePoints.length;
+
+                ctx.beginPath();
+                ctx.moveTo(p0.x, p0.y);
+                ctx.lineTo(p1.x, p1.y);
+                ctx.strokeStyle = bladeGlow;
+                ctx.lineWidth = progress * 13;
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(p0.x, p0.y);
+                ctx.lineTo(p1.x, p1.y);
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = progress * 5;
+                ctx.stroke();
+            }
+            ctx.restore();
+        }
+
+        // 6. 繪製浮動得分與連擊文字
+        floatingTexts.forEach(ft => {
+            const alpha = Math.min(1, ft.life / (ft.maxLife * 0.4));
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, alpha);
+            ctx.font = `900 ${ft.size}px 'Chakra Petch', 'Noto Sans TC', sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            if (ft.stroke) {
+                ctx.lineWidth = 4;
+                ctx.strokeStyle = ft.stroke;
+                ctx.strokeText(ft.text, ft.x, ft.y);
+            }
+            ctx.fillStyle = ft.color;
+            ctx.fillText(ft.text, ft.x, ft.y);
+            ctx.restore();
+        });
+
+        ctx.restore();
+    }
+
+    function gameLoop(now) {
+        const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+        lastFrameTime = now;
+
+        update(dt);
+        draw();
+
+        if (isPlaying || particles.length > 0 || slicedHalves.length > 0 || floatingTexts.length > 0) {
+            requestAnimationFrame(gameLoop);
+        }
+    }
+
+    // ==========================================
+    // 9. 滑鼠與觸控揮刀事件（按住滑動才切割）
+    // ==========================================
+    function getCanvasCoords(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        return {
+            x: (clientX - rect.left) * (canvas.width / Math.max(1, rect.width)),
+            y: (clientY - rect.top) * (canvas.height / Math.max(1, rect.height))
+        };
+    }
+
+    function onPointerDown(clientX, clientY) {
+        if (!isPlaying || isGameOver) return;
+        unlockAudio();
+        isSlicing = true;
+        const pos = getCanvasCoords(clientX, clientY);
+        bladePoints = [{ x: pos.x, y: pos.y, life: 0.16 }];
+    }
+
+    function onPointerMove(clientX, clientY) {
+        if (!isPlaying || isGameOver || !isSlicing) return;
+
+        const pos = getCanvasCoords(clientX, clientY);
+        const prev = bladePoints[bladePoints.length - 1];
+
+        if (prev) {
+            const dist = Math.hypot(pos.x - prev.x, pos.y - prev.y);
+            if (dist > 28) {
+                playSound('whoosh');
+            }
+            if (dist > 2) {
+                checkSliceCollisions(prev.x, prev.y, pos.x, pos.y);
+            }
+        }
+
+        bladePoints.push({ x: pos.x, y: pos.y, life: 0.16 });
+        if (bladePoints.length > MAX_BLADE_POINTS) {
+            bladePoints.shift();
+        }
+    }
+
+    function onPointerUp() {
+        isSlicing = false;
+    }
+
+    canvas.addEventListener('mousedown', (e) => {
+        if (e.button === 0) onPointerDown(e.clientX, e.clientY);
+    });
+    window.addEventListener('mousemove', (e) => {
+        onPointerMove(e.clientX, e.clientY);
+    });
+    window.addEventListener('mouseup', onPointerUp);
+
+    canvas.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        if (e.touches.length > 0) {
+            onPointerDown(e.touches[0].clientX, e.touches[0].clientY);
+        }
+    }, { passive: false });
+
+    canvas.addEventListener('touchmove', (e) => {
+        e.preventDefault();
+        if (e.touches.length > 0) {
+            onPointerMove(e.touches[0].clientX, e.touches[0].clientY);
+        }
+    }, { passive: false });
+
+    canvas.addEventListener('touchend', onPointerUp);
+    canvas.addEventListener('touchcancel', onPointerUp);
+
+    startButton.addEventListener('click', startGame);
+    if (typeof window.setupFirebase === 'function') {
+        window.setupFirebase();
+    }
+});
+</script>
+</body>
+</html>
